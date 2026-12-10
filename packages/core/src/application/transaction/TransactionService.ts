@@ -360,6 +360,14 @@ export class TransactionService {
   }
 
   /**
+   * 가계부에 거래가 하나라도 있는가(의견 말풍선 조건).
+   * 멤버 확인은 RLS에 맡긴다 — 멤버가 아니면 아무 행도 안 보여 false다.
+   */
+  async hasAnyTransaction(ledgerId: string): Promise<boolean> {
+    return this.transactionViewRepo.hasAny(ledgerId);
+  }
+
+  /**
    * 최근 거래 내역 조회
    */
   async getRecentTransactions(

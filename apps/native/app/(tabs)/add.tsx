@@ -30,6 +30,7 @@ import { useServices } from '@/contexts/ServiceContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSelectedDate } from '@/contexts/SelectedDateContext';
 import { invalidateTransactionLists } from '@/utils/queryClient';
+import { requestReviewIfEligible } from '@/utils/reviewRequest';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { addYears } from 'date-fns';
@@ -217,6 +218,8 @@ export default function AddTransactionScreen() {
       // 성공 - 폼 초기화 후 홈 화면으로 이동
       resetForm();
       router.replace('/(tabs)');
+      // 새로 기록한 순간에만 리뷰 요청 조건을 본다(docs/features/feedback/design.md §7)
+      void requestReviewIfEligible();
     } catch (error) {
       console.error('거래 저장 실패:', error);
       Alert.alert(

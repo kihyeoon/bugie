@@ -24,6 +24,9 @@ export const Colors = {
     expense: '#FF5A5F', // Red for expense
     error: '#FF5A5F', // Error color (same as expense)
     success: '#10B981', // Success color (green)
+    badge: '#FF5A5F', // 새 소식 점(탭 아이콘). 오류와 값은 같지만 뜻이 다르다
+    nudgeBubble: 'rgba(232, 243, 255, 0.92)', // 홈 말풍선(tintLight). 거의 불투명해야 뒤 화면이 달라도 몸통과 꼬리 색이 같다
+    shadow: '#000000', // 그림자 색. 진하기는 shadowOpacity로 정한다
   },
   dark: {
     text: '#FFFFFF',
@@ -41,5 +44,8 @@ export const Colors = {
     expense: '#FF5A5F',
     error: '#FF5A5F', // Error color (same as expense)
     success: '#10B981', // Success color (green)
+    badge: '#FF5A5F',
+    nudgeBubble: 'rgba(42, 63, 95, 0.92)', // tintLight, 거의 불투명
+    shadow: '#000000',
   },
 };

@@ -4,6 +4,7 @@ export { Typography } from './Typography';
 export { AmountDisplay } from './AmountDisplay';
 export { AmountInput } from './AmountInput';
 export { ListItem } from './ListItem';
+export { NewDot } from './NewDot';
 export { ToggleSwitch } from './ToggleSwitch';
 export { DetailRow } from './DetailRow';
 export { DetailSection } from './DetailSection';

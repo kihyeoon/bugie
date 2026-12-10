@@ -37,6 +37,8 @@ const MAPPING = {
   'shield.fill': 'shield', // admin
   'eye.fill': 'visibility', // viewer
   xmark: 'close', // close modal
+  // 의견 보내기
+  'envelope.fill': 'mail',
   // 약관 및 정책 아이콘
   'lock.shield.fill': 'security', // 개인정보 처리방침
   'doc.text.fill': 'description', // 서비스 이용약관

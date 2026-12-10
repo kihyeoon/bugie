@@ -12,6 +12,7 @@ export * from './domain/transaction/types';
 export * from './domain/payment-method/types';
 export * from './domain/profile/types';
 export * from './domain/app-version/types';
+export * from './domain/feedback/types';
 
 // 도메인 규칙
 export {
@@ -27,6 +28,17 @@ export {
 export { PaymentMethodRules } from './domain/payment-method/rules';
 export { ProfileRules } from './domain/profile/rules';
 export { AppVersionRules } from './domain/app-version/rules';
+export { FeedbackRules } from './domain/feedback/rules';
+export {
+  ReviewRequestRules,
+  INITIAL_REVIEW_REQUEST_STATE,
+  type ReviewRequestState,
+} from './domain/review-request/rules';
+export {
+  FeedbackNudgeRules,
+  INITIAL_FEEDBACK_NUDGE_STATE,
+  type FeedbackNudgeState,
+} from './domain/feedback-nudge/rules';
 
 // 도메인 상수
 export { DELETE_ACCOUNT } from './domain/profile/constants';
@@ -86,6 +98,7 @@ import { TransactionService } from './application/transaction/TransactionService
 import { PaymentMethodService } from './application/payment-method/PaymentMethodService';
 import { ProfileService } from './application/profile/ProfileService';
 import { AppVersionService } from './application/app-version/AppVersionService';
+import { FeedbackService } from './application/feedback/FeedbackService';
 
 // Infrastructure imports
 import {
@@ -99,6 +112,7 @@ import { SupabasePaymentMethodRepository } from './infrastructure/supabase/repos
 import { SupabaseAuthService } from './infrastructure/supabase/auth/SupabaseAuthService';
 import { SupabaseProfileRepository } from './infrastructure/supabase/profile/SupabaseProfileRepository';
 import { SupabaseAppVersionPolicyRepository } from './infrastructure/supabase/app-version/SupabaseAppVersionPolicyRepository';
+import { SupabaseFeedbackRepository } from './infrastructure/supabase/feedback/SupabaseFeedbackRepository';
 
 export function createLedgerService(supabase: SupabaseClient): LedgerService {
   const ledgerRepo = new LedgerRepository(supabase);
@@ -162,6 +176,10 @@ export function createAppVersionService(
   return new AppVersionService(new SupabaseAppVersionPolicyRepository(supabase));
 }
 
+export function createFeedbackService(supabase: SupabaseClient): FeedbackService {
+  return new FeedbackService(new SupabaseFeedbackRepository(supabase));
+}
+
 // 서비스 클래스 Export (타입용)
 export type {
   LedgerService,
@@ -169,6 +187,7 @@ export type {
   PaymentMethodService,
   ProfileService,
   AppVersionService,
+  FeedbackService,
 };
 
 // 권한 관리 서비스 Export

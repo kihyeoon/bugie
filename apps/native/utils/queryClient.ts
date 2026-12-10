@@ -33,6 +33,9 @@ export const queryKeys = {
       ['transactions', 'search', ledgerId] as const,
     search: (ledgerId: string | undefined, keyword: string) =>
       [...queryKeys.transactions.searchIn(ledgerId), keyword] as const,
+    // 가계부에 거래가 하나라도 있는가(의견 말풍선 조건). 거래가 바뀌면 같이 무효화된다
+    any: (ledgerId: string | undefined) =>
+      ['transactions', 'any', ledgerId] as const,
   },
   transaction: (transactionId: string | undefined) =>
     ['transaction', transactionId] as const,

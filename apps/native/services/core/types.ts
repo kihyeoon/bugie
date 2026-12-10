@@ -6,6 +6,7 @@ import type {
   PaymentMethodService,
   ProfileService,
   AppVersionService,
+  FeedbackService,
 } from '@repo/core';
 
 export interface CoreServices {
@@ -14,6 +15,7 @@ export interface CoreServices {
   paymentMethodService: PaymentMethodService;
   profileService: ProfileService;
   appVersionService: AppVersionService;
+  feedbackService: FeedbackService;
 }
 
 export interface ServiceConfig {

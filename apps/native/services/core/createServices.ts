@@ -4,6 +4,7 @@ import {
   createPaymentMethodService,
   createProfileService,
   createAppVersionService,
+  createFeedbackService,
 } from '@repo/core';
 import { supabase } from '../../utils/supabase';
 import type { CoreServices } from './types';
@@ -14,6 +15,7 @@ export function createCoreServices(): CoreServices {
   const paymentMethodService = createPaymentMethodService(supabase);
   const profileService = createProfileService(supabase);
   const appVersionService = createAppVersionService(supabase);
+  const feedbackService = createFeedbackService(supabase);
 
   return {
     ledgerService,
@@ -21,5 +23,6 @@ export function createCoreServices(): CoreServices {
     paymentMethodService,
     profileService,
     appVersionService,
+    feedbackService,
   };
 }

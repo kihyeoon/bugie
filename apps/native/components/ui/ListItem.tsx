@@ -9,6 +9,7 @@ import { ComponentProps } from 'react';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { NewDot } from '@/components/ui/NewDot';
 
 type IconSymbolName = ComponentProps<typeof IconSymbol>['name'];
 
@@ -18,6 +19,8 @@ interface ListItemProps extends TouchableOpacityProps {
   leftIcon?: IconSymbolName;
   rightIcon?: IconSymbolName;
   rightText?: string;
+  /** 제목 옆 새 소식 점. 켜면 접근성 이름에 "새 소식"이 붙는다 */
+  showNewDot?: boolean;
   onPress?: () => void;
   variant?: 'default' | 'danger';
   disabled?: boolean;
@@ -29,6 +32,7 @@ export function ListItem({
   leftIcon,
   rightIcon = 'chevron.right',
   rightText,
+  showNewDot = false,
   onPress,
   variant = 'default',
   disabled = false,
@@ -52,6 +56,10 @@ export function ListItem({
   return (
     <TouchableOpacity
       {...props}
+      accessibilityLabel={
+        props.accessibilityLabel ??
+        (showNewDot ? `${title}, 새 소식` : undefined)
+      }
       style={[styles.container, style]}
       onPress={onPress}
       disabled={disabled || !onPress}
@@ -71,7 +79,12 @@ export function ListItem({
         )}
 
         <View style={styles.textContainer}>
-          <Text style={[styles.title, { color: getTextColor() }]}>{title}</Text>
+          <View style={styles.titleRow}>
+            <Text style={[styles.title, { color: getTextColor() }]}>
+              {title}
+            </Text>
+            {showNewDot && <NewDot />}
+          </View>
           {subtitle && (
             <Text style={[styles.subtitle, { color: getSubtitleColor() }]}>
               {subtitle}
@@ -115,6 +128,11 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   title: {
     fontSize: 16,
