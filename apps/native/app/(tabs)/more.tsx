@@ -16,7 +16,6 @@ type IconSymbolName = ComponentProps<typeof IconSymbol>['name'];
 
 interface MenuItem {
   title: string;
-  subtitle?: string;
   icon: IconSymbolName;
   onPress: () => void;
 }
@@ -93,13 +92,6 @@ export default function MoreScreen() {
     // 앱 설정은 Phase 2에서 구현 예정 (푸시 알림, 캐시 관리 등)
   ];
 
-  const feedbackItem: MenuItem = {
-    title: '의견 보내기',
-    subtitle: '불편한 점이나 바라는 점을 알려 주세요',
-    icon: 'envelope.fill',
-    onPress: () => router.push('/feedback?source=menu'),
-  };
-
   const policyItems: MenuItem[] = [
     {
       title: '개인정보 처리방침',
@@ -146,14 +138,11 @@ export default function MoreScreen() {
 
       <Card variant="outlined" padding="none" style={styles.feedbackSection}>
         <ListItem
-          title={feedbackItem.title}
-          subtitle={feedbackItem.subtitle}
-          leftIcon={feedbackItem.icon}
+          title="의견 보내기"
+          subtitle="불편한 점이나 바라는 점을 알려 주세요"
+          leftIcon="envelope.fill"
           showNewDot={showFeedbackDot}
-          accessibilityLabel={
-            showFeedbackDot ? '의견 보내기, 새 소식' : undefined
-          }
-          onPress={feedbackItem.onPress}
+          onPress={() => router.push('/feedback?source=menu')}
         />
       </Card>
 

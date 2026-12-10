@@ -26,7 +26,6 @@ const TAIL_DEPTH = TAIL_SQUARE / Math.SQRT2;
 const TAIL_BOX_WIDTH = TAIL_SQUARE * Math.SQRT2;
 /** 몸통과 꼬리가 같이 쓰는 그림자. 꼬리만 다르면 꼬리가 더 짙거나 옅어 보인다 */
 const BUBBLE_SHADOW = {
-  shadowColor: '#000',
   shadowOpacity: 0.14,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 6 },
@@ -96,7 +95,13 @@ export function FeedbackNudgeBubble({
       style={[styles.container, { bottom }]}
       pointerEvents="box-none"
     >
-      <View style={[styles.shadow, isDark && styles.shadowDark]}>
+      <View
+        style={[
+          styles.shadow,
+          { shadowColor: colors.shadow },
+          isDark && styles.shadowDark,
+        ]}
+      >
         <View style={styles.card}>
           {glass}
           <Pressable
@@ -138,6 +143,7 @@ export function FeedbackNudgeBubble({
             style={[
               styles.tail,
               styles.tailShadow,
+              { shadowColor: colors.shadow },
               isDark && styles.shadowDark,
             ]}
           >

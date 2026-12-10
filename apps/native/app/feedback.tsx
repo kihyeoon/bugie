@@ -33,7 +33,7 @@ const OS_LABEL = Platform.OS === 'ios' ? 'iOS' : 'Android';
  * 답장 이메일은 지금 받지 않는다 — "답장 드릴게요"가 부담스러워 입력란을 뺐다(design.md §4.2).
  * 저장 칸(contact_email)과 검사 규칙(FeedbackRules)은 그대로 두었다. 다시 받을 때 입력란만 되살리면 된다.
  */
-const NO_CONTACT_EMAIL = '';
+const NO_CONTACT_EMAIL = null;
 
 /**
  * 의견 보내기
@@ -46,27 +46,23 @@ export default function FeedbackScreen() {
   const source = FeedbackRules.parseSource(sourceParam);
   const navigation = useNavigation();
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = Colors[colorScheme];
   const { feedbackService } = useServices();
-  const {
-    ready: nudgeReady,
-    markFeedbackScreenOpened,
-    markFeedbackSent,
-  } = useFeedbackNudge();
+  const { markFeedbackScreenOpened, markFeedbackSent } = useFeedbackNudge();
   const insets = useSafeAreaInsets();
 
-  // 한 번 열면 더보기의 의견 보내기 행 점을 지운다(design.md §8.1)
+  // 한 번 열면 더보기의 의견 보내기 행 점을 지운다(design.md §8.1).
+  // 저장값을 다 읽으면 함수가 새로 만들어져 다시 불린다
   useEffect(() => {
-    if (nudgeReady) markFeedbackScreenOpened();
-  }, [nudgeReady, markFeedbackScreenOpened]);
+    markFeedbackScreenOpened();
+  }, [markFeedbackScreenOpened]);
 
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const canSend =
-    FeedbackRules.isSendable({ message, contactEmail: NO_CONTACT_EMAIL }) &&
-    !isSending;
+    FeedbackRules.isSendable({ message, contactEmail: '' }) && !isSending;
   const hasDraft = message.trim().length > 0;
 
   // 헤더 뒤로가기와 가장자리 스와이프 모두 여기를 거친다
@@ -100,7 +96,16 @@ export default function FeedbackScreen() {
       Alert.alert(
         '의견을 보냈어요',
         '보내 주셔서 감사합니다. 꼼꼼히 읽어 볼게요.',
-        [{ text: '확인', onPress: () => router.back() }]
+        [
+          {
+            text: '확인',
+            // 딥 링크로 바로 열려 뒤에 화면이 없으면 더보기로 보낸다
+            onPress: () =>
+              router.canGoBack()
+                ? router.back()
+                : router.replace('/(tabs)/more'),
+          },
+        ]
       );
     } catch (error) {
       if (error instanceof FeedbackRateLimitError) {
@@ -120,12 +125,6 @@ export default function FeedbackScreen() {
     } finally {
       setIsSending(false);
     }
-  };
-
-  const inputStyle = {
-    backgroundColor: colors.background,
-    color: colors.text,
-    borderColor: colors.border,
   };
 
   return (
@@ -163,7 +162,14 @@ export default function FeedbackScreen() {
 
           <View>
             <TextInput
-              style={[styles.input, styles.messageInput, inputStyle]}
+              style={[
+                styles.messageInput,
+                {
+                  backgroundColor: colors.background,
+                  color: colors.text,
+                  borderColor: colors.border,
+                },
+              ]}
               value={message}
               onChangeText={setMessage}
               multiline
@@ -213,15 +219,13 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 20,
   },
-  input: {
+  messageInput: {
+    minHeight: 160,
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-  },
-  messageInput: {
-    minHeight: 160,
   },
   counter: {
     marginTop: 6,

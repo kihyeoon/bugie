@@ -59,10 +59,8 @@ export function FeedbackNudgeProvider({
   const [bubbleVisible, setBubbleVisible] = useState(false);
   // 비동기 저장에서 최신 상태를 쓰려고 둔다(연달아 바꿔도 앞 변경을 덮지 않게)
   const stateRef = useRef(state);
-  const loadedUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    loadedUserIdRef.current = null;
     setBubbleVisible(false);
     if (!userId) {
       setLoadedUserId(null);
@@ -75,7 +73,6 @@ export function FeedbackNudgeProvider({
         if (cancelled) return;
         const loaded = FeedbackNudgeRules.parse(raw);
         stateRef.current = loaded;
-        loadedUserIdRef.current = userId;
         setState(loaded);
         setLoadedUserId(userId);
       });
@@ -88,9 +85,15 @@ export function FeedbackNudgeProvider({
 
   const update = useCallback(
     async (patch: Partial<FeedbackNudgeState>) => {
-      // 이 계정의 저장값을 읽기 전에는 쓰지 않는다(이전 계정 상태로 덮어쓰지 않게)
-      if (!userId || loadedUserIdRef.current !== userId) return;
-      const next = { ...stateRef.current, ...patch };
+      // 이 계정의 저장값을 읽기 전에는 쓰지 않는다(이전 계정 상태로 덮어쓰지 않게).
+      // 계정이 바뀐 직후에는 loadedUserId가 이전 계정이라 ready가 false다
+      if (!ready || !userId) return;
+      const current = stateRef.current;
+      const unchanged = (
+        Object.keys(patch) as (keyof FeedbackNudgeState)[]
+      ).every((key) => current[key] === patch[key]);
+      if (unchanged) return;
+      const next = { ...current, ...patch };
       stateRef.current = next;
       setState(next);
       try {
@@ -99,7 +102,7 @@ export function FeedbackNudgeProvider({
         console.warn('Feedback nudge save error:', e);
       }
     },
-    [userId]
+    [userId, ready]
   );
 
   const markBubbleShown = useCallback(
@@ -107,11 +110,10 @@ export function FeedbackNudgeProvider({
     [update]
   );
   const markMoreTabVisited = useCallback(() => {
-    if (!stateRef.current.moreTabVisited) void update({ moreTabVisited: true });
+    void update({ moreTabVisited: true });
   }, [update]);
   const markFeedbackScreenOpened = useCallback(() => {
-    if (!stateRef.current.feedbackScreenOpened)
-      void update({ feedbackScreenOpened: true });
+    void update({ feedbackScreenOpened: true });
   }, [update]);
   const markFeedbackSent = useCallback(() => {
     void update({ feedbackSent: true });

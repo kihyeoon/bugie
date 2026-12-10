@@ -9,6 +9,7 @@ import { ComponentProps } from 'react';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { NewDot } from '@/components/ui/NewDot';
 
 type IconSymbolName = ComponentProps<typeof IconSymbol>['name'];
 
@@ -18,7 +19,7 @@ interface ListItemProps extends TouchableOpacityProps {
   leftIcon?: IconSymbolName;
   rightIcon?: IconSymbolName;
   rightText?: string;
-  /** 제목 옆 새 소식 점(탭 아이콘 점과 같은 빨간 점) */
+  /** 제목 옆 새 소식 점. 켜면 접근성 이름에 "새 소식"이 붙는다 */
   showNewDot?: boolean;
   onPress?: () => void;
   variant?: 'default' | 'danger';
@@ -55,6 +56,10 @@ export function ListItem({
   return (
     <TouchableOpacity
       {...props}
+      accessibilityLabel={
+        props.accessibilityLabel ??
+        (showNewDot ? `${title}, 새 소식` : undefined)
+      }
       style={[styles.container, style]}
       onPress={onPress}
       disabled={disabled || !onPress}
@@ -78,11 +83,7 @@ export function ListItem({
             <Text style={[styles.title, { color: getTextColor() }]}>
               {title}
             </Text>
-            {showNewDot && (
-              <View
-                style={[styles.newDot, { backgroundColor: colors.badge }]}
-              />
-            )}
+            {showNewDot && <NewDot />}
           </View>
           {subtitle && (
             <Text style={[styles.subtitle, { color: getSubtitleColor() }]}>
@@ -132,11 +133,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  newDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
   },
   title: {
     fontSize: 16,

@@ -1,4 +1,4 @@
-import { parseLocalDate } from '../shared/utils';
+import { parseJsonObject, parseLocalDate } from '../shared/utils';
 
 /**
  * App Store 리뷰 요청 판정
@@ -51,7 +51,7 @@ export class ReviewRequestRules {
 
   /** 기기 저장값(JSON)을 읽는다. 깨졌거나 타입이 틀린 항목은 처음 값으로 둔다 */
   static parse(raw: string | null): ReviewRequestState {
-    const value = parseObject(raw);
+    const value = parseJsonObject(raw);
     return {
       activeDays:
         typeof value.activeDays === 'number'
@@ -66,18 +66,6 @@ export class ReviewRequestRules {
 function daysBetween(from: string, to: string): number {
   // 하루가 23·25시간인 날(서머타임)이 있어도 반올림하면 날 수가 맞다
   return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / MS_PER_DAY);
-}
-
-function parseObject(raw: string | null): Record<string, unknown> {
-  if (!raw) {
-    return {};
-  }
-  try {
-    const value: unknown = JSON.parse(raw);
-    return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
 }
 
 function stringOrNull(value: unknown): string | null {

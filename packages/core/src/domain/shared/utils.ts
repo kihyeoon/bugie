@@ -35,6 +35,26 @@ export function parseLocalDate(dateStr: string): Date {
 }
 
 // ============================================================
+// 저장값 읽기
+// ============================================================
+
+/**
+ * 기기에 저장한 JSON 문자열을 객체로 읽는다. 없거나 깨졌거나 객체가 아니면 빈 객체.
+ * 항목별 타입 확인은 부르는 쪽이 한다.
+ */
+export function parseJsonObject(raw: string | null): Record<string, unknown> {
+  if (!raw) {
+    return {};
+  }
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+// ============================================================
 // 통화 관련 유틸리티
 // ============================================================
 

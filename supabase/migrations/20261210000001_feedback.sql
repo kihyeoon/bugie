@@ -12,8 +12,9 @@ create table public.feedback (
                          or (char_length(contact_email) <= 254
                              and contact_email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$')),
   platform      text not null check (platform in ('ios', 'android', 'web')),
-  app_version   text not null check (char_length(app_version) <= 20),
-  os_version    text check (char_length(os_version) <= 20),
+  -- 버전 모양만 받는다. Slack 알림에 그대로 들어가서 '<!channel>' 같은 멘션·링크를 막는다
+  app_version   text not null check (app_version ~ '^[0-9A-Za-z.+-]{1,20}$'),
+  os_version    text check (os_version ~ '^[0-9A-Za-z.+-]{1,20}$'),
   source        text not null default 'menu'
                   check (source in ('menu', 'nudge')),   -- 더보기 메뉴 / 홈 말풍선
   status        text not null default 'new'
@@ -29,6 +30,8 @@ create index idx_feedback_user_created on public.feedback (user_id, created_at d
 
 -- 1) Data API GRANT — 클라이언트가 채울 수 있는 열만 연다.
 --    id·user_id·status·admin_note·created_at은 기본값으로만 들어간다(created_at 위조로 보내기 제한을 피하지 못하게).
+--    기본 권한(default privileges)으로 테이블 전체 권한이 붙어 있으면 열 단위 GRANT가 의미 없으므로 먼저 거둔다.
+revoke all on public.feedback from anon, authenticated;
 grant insert (message, contact_email, platform, app_version, os_version, source)
   on public.feedback to authenticated;
 grant select, insert, update, delete on public.feedback to service_role;

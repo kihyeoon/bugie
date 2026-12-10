@@ -1,3 +1,5 @@
+import { parseJsonObject } from '../shared/utils';
+
 /**
  * 의견 보내기 알리기(홈 말풍선, 더보기 탭 점, 의견 보내기 행 점) 판정
  * 설계: docs/features/feedback/design.md §8
@@ -46,15 +48,7 @@ export class FeedbackNudgeRules {
 
   /** 기기 저장값(JSON)을 읽는다. true로 저장된 항목만 true다 */
   static parse(raw: string | null): FeedbackNudgeState {
-    let value: Record<string, unknown> = {};
-    try {
-      const parsed: unknown = raw ? JSON.parse(raw) : null;
-      if (typeof parsed === 'object' && parsed !== null) {
-        value = parsed as Record<string, unknown>;
-      }
-    } catch {
-      // 깨진 값은 처음 상태로 본다
-    }
+    const value = parseJsonObject(raw);
     return {
       bubbleShown: value.bubbleShown === true,
       moreTabVisited: value.moreTabVisited === true,

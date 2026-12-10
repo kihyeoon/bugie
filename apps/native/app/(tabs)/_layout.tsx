@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { HapticTab } from '@/components/HapticTab';
 import { CustomTabBarButton } from '@/components/CustomTabBarButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { NewDot } from '@/components/ui/NewDot';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -18,7 +19,7 @@ const TAB_BAR_HEIGHT = Platform.select({ ios: 80, default: 60 });
 const BUBBLE_INTO_TAB_BAR = 4;
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const colors = Colors[useColorScheme()];
   const { user } = useAuth();
   const router = useRouter();
   const nudge = useFeedbackNudge();
@@ -40,24 +41,23 @@ export default function TabLayout() {
     <View style={styles.root}>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-          tabBarInactiveTintColor:
-            Colors[colorScheme ?? 'light'].tabIconDefault,
+          tabBarActiveTintColor: colors.tint,
+          tabBarInactiveTintColor: colors.tabIconDefault,
           headerShown: false,
           tabBarButton: HapticTab,
           tabBarBackground: TabBarBackground,
           tabBarStyle: Platform.select({
             ios: {
-              backgroundColor: Colors[colorScheme ?? 'light'].background,
+              backgroundColor: colors.background,
               borderTopWidth: 1,
-              borderTopColor: Colors[colorScheme ?? 'light'].border,
+              borderTopColor: colors.border,
               paddingTop: 4,
               height: TAB_BAR_HEIGHT,
             },
             default: {
-              backgroundColor: Colors[colorScheme ?? 'light'].background,
+              backgroundColor: colors.background,
               borderTopWidth: 1,
-              borderTopColor: Colors[colorScheme ?? 'light'].border,
+              borderTopColor: colors.border,
               height: TAB_BAR_HEIGHT,
               paddingTop: 8,
               paddingBottom: 8,
@@ -115,14 +115,7 @@ export default function TabLayout() {
             tabBarIcon: ({ color }) => (
               <View>
                 <IconSymbol size={28} name="ellipsis" color={color} />
-                {showMoreDot && (
-                  <View
-                    style={[
-                      styles.newDot,
-                      { backgroundColor: Colors[colorScheme ?? 'light'].badge },
-                    ]}
-                  />
-                )}
+                {showMoreDot && <NewDot style={styles.newDotPosition} />}
               </View>
             ),
           }}
@@ -146,12 +139,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   // 의견 보내기 알리기(docs/features/feedback/design.md §8.1)
-  newDot: {
+  newDotPosition: {
     position: 'absolute',
     top: 0,
     right: -2,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
   },
 });

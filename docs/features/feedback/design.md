@@ -74,7 +74,7 @@
 
 색은 `constants/Colors.ts`의 시맨틱 컬러만 쓴다. 다크 모드도 함께 확인한다.
 
-**보류: 답장 받을 이메일 입력란.** 다시 받기로 하면 아래대로 3번과 4번 사이에 되살린다. 지금 코드는 `NO_CONTACT_EMAIL`(빈 값)을 보낸다.
+**보류: 답장 받을 이메일 입력란.** 다시 받기로 하면 아래대로 3번과 4번 사이에 되살린다. 지금 코드는 `NO_CONTACT_EMAIL`(null)을 보낸다.
 
 - **답장 받을 이메일 (선택)** — 한 줄 입력란, `keyboardType="email-address"`, `autoCapitalize="none"`, `autoCorrect={false}`.
    - 처음 값은 `FeedbackRules.prefillContactEmail(user.email)`.
@@ -437,7 +437,7 @@ interface ReviewRequestState {
 1. 홈이 **정상 화면**으로 그려졌다. 가계부가 없거나 오류로 일찍 반환하는 화면(`app/(tabs)/index.tsx`)에는 두지 않는다.
 2. **지금 가계부에 거래가 1건 이상** 있다(사용자 결정, 2026-12-10: 거래가 있는 사람 모두에게 처음 한 번).
    - 먼저 홈이 이미 불러온 이번 달 데이터(`useMonthlyData`의 `calendarData`)로 본다. 대부분 여기서 끝나 따로 조회하지 않는다.
-   - 보이는 달이 비었을 때만(예: 월초) 가계부에 거래가 하나라도 있는지 한 번 조회한다(`getRecentTransactions(ledgerId, 1)`, 키 `['transactions', 'any', ledgerId]`). 말풍선을 이미 봤거나 의견을 보냈으면 조회하지 않는다.
+   - 보이는 달이 비었을 때만(예: 월초) 가계부에 거래가 하나라도 있는지 한 번 조회한다(`hasAnyTransaction(ledgerId)` — id 1건만 보고 개수는 세지 않는다, 키 `['transactions', 'any', ledgerId]`). 거래를 바꾸면 낡음 표시만 되므로 홈에 돌아올 때 다시 받는다. 다른 달을 받는 동안에는 조회하지 않는다. 말풍선을 이미 봤거나 의견을 보냈으면 조회하지 않는다.
    - 새로 가입한 사용자는 첫 거래를 기록하고 홈에 돌아왔을 때 해당된다. 빈 가계부에는 뜨지 않는다.
    - 데이터가 바뀔 때마다 다시 판정한다. 그래서 거래를 기록하고 돌아오면 그때 뜬다.
 3. 이 계정·기기에서 말풍선을 보인 적이 없다.

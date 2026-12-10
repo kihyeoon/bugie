@@ -13,6 +13,21 @@ export class TransactionViewRepository {
   constructor(private supabase: SupabaseClient) {}
 
   /**
+   * 가계부에 지우지 않은 거래가 하나라도 있는가. 첫 행에서 멈추고 개수는 세지 않는다.
+   * 뷰가 security_invoker라 가계부 멤버가 아니면 RLS로 걸러져 false가 된다.
+   */
+  async hasAny(ledgerId: EntityId): Promise<boolean> {
+    const { data, error } = await this.supabase
+      .from('active_transactions')
+      .select('id')
+      .eq('ledger_id', ledgerId)
+      .limit(1);
+
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
+  }
+
+  /**
    * UI용 거래 상세 목록 조회
    * 카테고리명, 색상, 아이콘, 가계부명, 작성자명 등 UI 표시용 정보 포함
    */

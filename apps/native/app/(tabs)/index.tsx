@@ -136,7 +136,11 @@ export default function HomeScreen() {
     !!currentLedger &&
     ledgers.length > 0;
   const hasTransactionsInView = Object.keys(calendarData ?? {}).length > 0;
-  useFeedbackNudgeBubble(isNormalHome, hasTransactionsInView);
+  // 다른 달을 받는 동안(calendarData가 null)에는 "비었다"로 보지 않는다 — 쓸데없이 전체 조회가 나가지 않게
+  useFeedbackNudgeBubble(
+    isNormalHome && calendarData != null,
+    hasTransactionsInView
+  );
 
   // 화면 포커스 시 데이터 새로고침 (디바운싱 적용)
   useFocusEffect(
