@@ -1,18 +1,22 @@
 import { StyleSheet, View, ScrollView, Alert } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { ComponentProps } from 'react';
+import { ComponentProps, useCallback } from 'react';
 import { router } from 'expo-router';
+import { useFocusEffect } from 'expo-router/react-navigation';
 import Constants from 'expo-constants';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography, ListItem, Card } from '@/components/ui';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedbackNudge } from '@/contexts/FeedbackNudgeContext';
+import { FeedbackNudgeRules } from '@repo/core';
 
 type IconSymbolName = ComponentProps<typeof IconSymbol>['name'];
 
 interface MenuItem {
   title: string;
+  subtitle?: string;
   icon: IconSymbolName;
   onPress: () => void;
 }
@@ -21,6 +25,18 @@ export default function MoreScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   const { signOut } = useAuth();
+  const nudge = useFeedbackNudge();
+  const { markMoreTabVisited } = nudge;
+  // 저장값을 읽기 전에는 그리지 않는다(깜빡임 방지)
+  const showFeedbackDot =
+    nudge.ready && FeedbackNudgeRules.shouldShowMenuDot(nudge.state);
+
+  // 더보기에 들어오면 탭 아이콘의 새 소식 점을 지운다
+  useFocusEffect(
+    useCallback(() => {
+      markMoreTabVisited();
+    }, [markMoreTabVisited])
+  );
 
   const handleSignOut = () => {
     Alert.alert('로그아웃', '정말 로그아웃 하시겠습니까?', [
@@ -77,6 +93,13 @@ export default function MoreScreen() {
     // 앱 설정은 Phase 2에서 구현 예정 (푸시 알림, 캐시 관리 등)
   ];
 
+  const feedbackItem: MenuItem = {
+    title: '의견 보내기',
+    subtitle: '불편한 점이나 바라는 점을 알려 주세요',
+    icon: 'envelope.fill',
+    onPress: () => router.push('/feedback?source=menu'),
+  };
+
   const policyItems: MenuItem[] = [
     {
       title: '개인정보 처리방침',
@@ -119,6 +142,19 @@ export default function MoreScreen() {
             onPress={item.onPress}
           />
         ))}
+      </Card>
+
+      <Card variant="outlined" padding="none" style={styles.feedbackSection}>
+        <ListItem
+          title={feedbackItem.title}
+          subtitle={feedbackItem.subtitle}
+          leftIcon={feedbackItem.icon}
+          showNewDot={showFeedbackDot}
+          accessibilityLabel={
+            showFeedbackDot ? '의견 보내기, 새 소식' : undefined
+          }
+          onPress={feedbackItem.onPress}
+        />
       </Card>
 
       <Card variant="outlined" padding="none" style={styles.policySection}>
@@ -165,6 +201,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   menuSection: {
+    marginHorizontal: 16,
+  },
+  feedbackSection: {
+    marginTop: 20,
     marginHorizontal: 16,
   },
   policySection: {

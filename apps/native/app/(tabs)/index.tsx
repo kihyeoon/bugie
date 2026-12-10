@@ -27,6 +27,7 @@ import { EmptyState } from '../../components/shared/EmptyState';
 import { CreateLedgerModal } from '../../components/ledger/CreateLedgerModal';
 import { formatLocalDate } from '@repo/core';
 import { useRecommendedUpdateAlert } from '@/hooks/useRecommendedUpdateAlert';
+import { useFeedbackNudgeBubble } from '@/hooks/useFeedbackNudgeBubble';
 
 // Constants
 const CONSTANTS = {
@@ -125,6 +126,17 @@ export default function HomeScreen() {
   }, [ledgerLoading, dataLoading, appReady]);
 
   useRecommendedUpdateAlert(appReady);
+
+  // 의견 보내기 말풍선 — 가계부 없음·오류 화면이 아닌 정상 홈에서만(docs/features/feedback/design.md §8.3).
+  // 띄울지만 여기서 정하고, 그리기는 탭 레이아웃이 한다(탭 바에 걸쳐야 해서)
+  const isNormalHome =
+    appReady &&
+    !ledgerError &&
+    !dataError &&
+    !!currentLedger &&
+    ledgers.length > 0;
+  const hasTransactionsInView = Object.keys(calendarData ?? {}).length > 0;
+  useFeedbackNudgeBubble(isNormalHome, hasTransactionsInView);
 
   // 화면 포커스 시 데이터 새로고침 (디바운싱 적용)
   useFocusEffect(

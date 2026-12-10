@@ -19,6 +19,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { ServiceProvider } from '../contexts/ServiceContext';
 import { LedgerProvider } from '../contexts/LedgerContext';
 import { SelectedDateProvider } from '../contexts/SelectedDateContext';
+import { FeedbackNudgeProvider } from '../contexts/FeedbackNudgeContext';
 import { queryClient } from '../utils/queryClient';
 
 const SPLASH_SCREEN_DURATION = 1000;
@@ -47,29 +48,35 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ServiceProvider>
-              <LedgerProvider>
-                <SelectedDateProvider>
-                  <ThemeProvider
-                    value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
-                  >
-                    <Stack screenOptions={{ headerShown: false }}>
-                      <Stack.Screen name="(auth)" />
-                      <Stack.Screen name="(tabs)" />
-                      {/* 키보드가 떠 있는 채 뒤로 스와이프하면 키보드를 내린다 (iOS) */}
-                      <Stack.Screen
-                        name="search"
-                        options={{ keyboardHandlingEnabled: true }}
-                      />
-                      <Stack.Screen
-                        name="+not-found"
-                        options={{ headerShown: true, title: 'Oops!' }}
-                      />
-                    </Stack>
-                    <ForceUpdateGate />
-                    <StatusBar style="auto" />
-                  </ThemeProvider>
-                </SelectedDateProvider>
-              </LedgerProvider>
+              <FeedbackNudgeProvider>
+                <LedgerProvider>
+                  <SelectedDateProvider>
+                    <ThemeProvider
+                      value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+                    >
+                      <Stack screenOptions={{ headerShown: false }}>
+                        <Stack.Screen name="(auth)" />
+                        <Stack.Screen name="(tabs)" />
+                        {/* 키보드가 떠 있는 채 뒤로 스와이프하면 키보드를 내린다 (iOS) */}
+                        <Stack.Screen
+                          name="search"
+                          options={{ keyboardHandlingEnabled: true }}
+                        />
+                        <Stack.Screen
+                          name="feedback"
+                          options={{ keyboardHandlingEnabled: true }}
+                        />
+                        <Stack.Screen
+                          name="+not-found"
+                          options={{ headerShown: true, title: 'Oops!' }}
+                        />
+                      </Stack>
+                      <ForceUpdateGate />
+                      <StatusBar style="auto" />
+                    </ThemeProvider>
+                  </SelectedDateProvider>
+                </LedgerProvider>
+              </FeedbackNudgeProvider>
             </ServiceProvider>
           </AuthProvider>
         </QueryClientProvider>

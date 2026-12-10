@@ -259,6 +259,56 @@ export interface Database {
         };
         Relationships: [];
       };
+      feedback: {
+        Row: {
+          admin_note: string | null;
+          app_version: string;
+          contact_email: string | null;
+          created_at: string;
+          id: string;
+          message: string;
+          os_version: string | null;
+          platform: string;
+          source: string;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          admin_note?: string | null;
+          app_version: string;
+          contact_email?: string | null;
+          created_at?: string;
+          id?: string;
+          message: string;
+          os_version?: string | null;
+          platform: string;
+          source?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Update: {
+          admin_note?: string | null;
+          app_version?: string;
+          contact_email?: string | null;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          os_version?: string | null;
+          platform?: string;
+          source?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feedback_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ledger_members: {
         Row: {
           deleted_at: string | null;

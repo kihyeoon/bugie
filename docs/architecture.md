@@ -62,8 +62,9 @@ GestureHandlerRootView
   → QueryClientProvider (TanStack Query 캐시 — 로그아웃 시 AuthProvider가 clearUserQueries로 비움)
   → AuthProvider        (인증 상태)
     → ServiceProvider   (core 서비스 인스턴스)
-      → LedgerProvider  (현재 선택된 가계부)
-        → ThemeProvider
+      → FeedbackNudgeProvider (의견 넛지 상태 — 계정별 AsyncStorage 키라 AuthProvider 안쪽)
+        → LedgerProvider  (현재 선택된 가계부)
+          → ThemeProvider
 ```
 
 ## Native 앱 — 라우팅 구조
@@ -80,6 +81,7 @@ app/
     add.tsx              # 빠른 입력 (커스텀 키패드)
     more.tsx             # 더보기 메뉴
   transactions.tsx       # 거래 목록 (스택)
+  feedback.tsx           # 의견 보내기 (스택, 더보기 카드·홈 말풍선에서 진입)
   transaction-detail.tsx # 거래 상세/수정 (스택)
   search.tsx             # 거래 검색 (스택, 홈 헤더 🔍에서 진입)
   ledger-management.tsx  # 가계부 관리 (스택)

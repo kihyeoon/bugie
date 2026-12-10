@@ -18,6 +18,8 @@ interface ListItemProps extends TouchableOpacityProps {
   leftIcon?: IconSymbolName;
   rightIcon?: IconSymbolName;
   rightText?: string;
+  /** 제목 옆 새 소식 점(탭 아이콘 점과 같은 빨간 점) */
+  showNewDot?: boolean;
   onPress?: () => void;
   variant?: 'default' | 'danger';
   disabled?: boolean;
@@ -29,6 +31,7 @@ export function ListItem({
   leftIcon,
   rightIcon = 'chevron.right',
   rightText,
+  showNewDot = false,
   onPress,
   variant = 'default',
   disabled = false,
@@ -71,7 +74,16 @@ export function ListItem({
         )}
 
         <View style={styles.textContainer}>
-          <Text style={[styles.title, { color: getTextColor() }]}>{title}</Text>
+          <View style={styles.titleRow}>
+            <Text style={[styles.title, { color: getTextColor() }]}>
+              {title}
+            </Text>
+            {showNewDot && (
+              <View
+                style={[styles.newDot, { backgroundColor: colors.badge }]}
+              />
+            )}
+          </View>
           {subtitle && (
             <Text style={[styles.subtitle, { color: getSubtitleColor() }]}>
               {subtitle}
@@ -115,6 +127,16 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  newDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   title: {
     fontSize: 16,
