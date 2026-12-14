@@ -13,23 +13,21 @@ interface CalendarGridProps {
   animatedStyle?: AnimatedStyle<ViewStyle>;
 }
 
+/** 월간 한 줄 높이. CalendarDay의 칸 높이와 같다 */
+const MONTH_ROW_HEIGHT = 60;
+/** 주간 한 줄 높이. 금액까지만 보이게 조금 줄인다 */
+const WEEK_ROW_HEIGHT = 50;
+
 export function CalendarGrid({ animatedStyle }: CalendarGridProps) {
   const { selectedDate, selectDate, transactions, viewType } = useCalendar();
   const { weekDates, selectedWeekIndex } = useCalendarDates();
 
-  const weekAnimatedStyle = useAnimatedStyle(() => {
-    if (viewType === 'month') {
-      return {
-        opacity: 1,
-      };
-    }
-
-    // 주간 뷰에서는 선택된 주만 보이도록
-    return {
-      opacity: 1,
-      height: 50, // 주간 뷰 높이
-    };
-  });
+  // 월간에서도 높이를 꼭 적는다. 빼 두면 주간에서 넣은 50이 남아 월간 줄이 납작해지고,
+  // 목록 화면의 고정 높이 캘린더 아래에 빈 공간이 생긴다.
+  const weekAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: 1,
+    height: viewType === 'month' ? MONTH_ROW_HEIGHT : WEEK_ROW_HEIGHT,
+  }));
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
