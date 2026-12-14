@@ -593,28 +593,6 @@ export default function TransactionsScreen() {
           />
         </Animated.View>
 
-        {/* 안드로이드는 목록을 끝까지 올린 뒤 더 당겨지지 않아 당겨서 펼치기가 안 된다.
-            눌러서 바꾸는 손잡이를 두면 두 플랫폼 모두 되고, 펼칠 수 있다는 것도 보인다 */}
-        <Pressable
-          onPress={() =>
-            handleCalendarViewChange(
-              calendarViewType === 'week' ? 'month' : 'week'
-            )
-          }
-          style={styles.calendarToggle}
-          hitSlop={{ top: 8, bottom: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel={
-            calendarViewType === 'week' ? '달력 펼치기' : '달력 접기'
-          }
-        >
-          <Ionicons
-            name={calendarViewType === 'week' ? 'chevron-down' : 'chevron-up'}
-            size={20}
-            color={colors.textSecondary}
-          />
-        </Pressable>
-
         {/* 거래 목록 */}
         <SectionList
           ref={listRef}
@@ -657,10 +635,6 @@ const styles = StyleSheet.create({
   },
   calendarContainer: {
     paddingHorizontal: 16,
-  },
-  calendarToggle: {
-    alignItems: 'center',
-    paddingVertical: 4,
   },
   headerTitle: {
     flexDirection: 'row',
