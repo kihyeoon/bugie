@@ -40,6 +40,7 @@ export function SelectedDayTransactions({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
 
+  const dayLabel = formatDayKorean(date);
   const visible = transactions.slice(0, MAX_VISIBLE);
   const hiddenCount = transactions.length - visible.length;
 
@@ -73,7 +74,12 @@ export function SelectedDayTransactions({
           />
         ))}
         {hiddenCount > 0 && (
-          <Pressable onPress={onPressViewAll} style={styles.more}>
+          <Pressable
+            onPress={onPressViewAll}
+            style={styles.more}
+            accessibilityRole="button"
+            accessibilityLabel={`${dayLabel} 거래 ${hiddenCount}건 더 보기`}
+          >
             <Typography
               variant="body2"
               weight="600"
@@ -92,12 +98,14 @@ export function SelectedDayTransactions({
     <Card variant="outlined" padding="none" style={style}>
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <Typography variant="body1" weight="600">
-          {formatDayKorean(date)}
+          {dayLabel}
         </Typography>
         <Pressable
           onPress={onPressViewAll}
           hitSlop={8}
           style={styles.linkPressable}
+          accessibilityRole="button"
+          accessibilityLabel={`${dayLabel} 거래 목록에서 보기`}
         >
           <Typography variant="body2" weight="600" style={{ color: colors.tint }}>
             목록에서 보기
