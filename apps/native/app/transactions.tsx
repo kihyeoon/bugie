@@ -57,6 +57,17 @@ const CONSTANTS = {
   ANIMATION_DURATION: 300,
 } as const;
 
+type CalendarViewType = 'month' | 'week';
+
+const CALENDAR_HEIGHT: Record<CalendarViewType, number> = {
+  month: CONSTANTS.CALENDAR_MONTH_HEIGHT,
+  week: CONSTANTS.CALENDAR_WEEK_HEIGHT,
+};
+
+// 홈에서 고른 날짜의 내역을 보러 오는 화면이라 주간으로 시작해 목록 자리를 넓게 둔다.
+// 달 전체가 필요하면 캘린더를 아래로 당겨 월간으로 펼친다.
+const INITIAL_CALENDAR_VIEW: CalendarViewType = 'week';
+
 // SectionList 가시성 설정
 const viewabilityConfig = {
   itemVisiblePercentThreshold: 50, // 50% 이상 보일 때 활성화
@@ -171,13 +182,25 @@ export default function TransactionsScreen() {
   const [selectedDate, setSelectedDate] = useState<Date>(
     params.date ? parseLocalDate(params.date as string) : new Date()
   );
-  const [calendarViewType, setCalendarViewType] = useState<'month' | 'week'>(
-    'month'
+  const [calendarViewType, setCalendarViewType] = useState<CalendarViewType>(
+    INITIAL_CALENDAR_VIEW
   );
   // 애니메이션 값
   const scrollY = useSharedValue(0);
   const calendarHeight = useSharedValue<number>(
-    CONSTANTS.CALENDAR_MONTH_HEIGHT
+    CALENDAR_HEIGHT[INITIAL_CALENDAR_VIEW]
+  );
+
+  // 보기 종류와 캘린더 높이는 여기서만 바꾼다 — 둘이 어긋나지 않게
+  const handleCalendarViewChange = useCallback(
+    (newViewType: CalendarViewType) => {
+      setCalendarViewType(newViewType);
+      calendarHeight.value = withTiming(CALENDAR_HEIGHT[newViewType], {
+        duration: CONSTANTS.ANIMATION_DURATION,
+        easing: Easing.out(Easing.ease),
+      });
+    },
+    [calendarHeight]
   );
   const listRef =
     useRef<SectionList<TransactionWithDetails, { date: string }>>(null);
@@ -253,25 +276,17 @@ export default function TransactionsScreen() {
         offsetY <= CONSTANTS.SCROLL_THRESHOLD && // 최상단 근처에서만
         scrollDirection > 0 // 위로 스크롤
       ) {
-        setCalendarViewType('week');
-        calendarHeight.value = withTiming(CONSTANTS.CALENDAR_WEEK_HEIGHT, {
-          duration: CONSTANTS.ANIMATION_DURATION,
-          easing: Easing.out(Easing.ease),
-        });
+        handleCalendarViewChange('week');
       }
       // 주간 → 월간: 최상단에서 아래로 당길 때만 (pull-to-expand)
       else if (
         calendarViewType === 'week' &&
         offsetY < -CONSTANTS.SCROLL_THRESHOLD // 최상단에서 아래로 당기기
       ) {
-        setCalendarViewType('month');
-        calendarHeight.value = withTiming(CONSTANTS.CALENDAR_MONTH_HEIGHT, {
-          duration: CONSTANTS.ANIMATION_DURATION,
-          easing: Easing.out(Easing.ease),
-        });
+        handleCalendarViewChange('month');
       }
     },
-    [calendarViewType, scrollY, calendarHeight]
+    [calendarViewType, scrollY, handleCalendarViewChange]
   );
 
   const cancelPendingScroll = useCallback(() => {
@@ -448,26 +463,6 @@ export default function TransactionsScreen() {
     setSelectedDate((prev) => addMonths(prev, 1));
   }, []);
 
-  // 캘린더 뷰 타입 변경 핸들러 (드래그 제스처용)
-  const handleCalendarViewChange = useCallback(
-    (newViewType: 'month' | 'week') => {
-      setCalendarViewType(newViewType);
-      // 드래그로 모드 변경 시에는 애니메이션 값도 업데이트
-      if (newViewType === 'week') {
-        calendarHeight.value = withTiming(CONSTANTS.CALENDAR_WEEK_HEIGHT, {
-          duration: CONSTANTS.ANIMATION_DURATION,
-          easing: Easing.out(Easing.ease),
-        });
-      } else {
-        calendarHeight.value = withTiming(CONSTANTS.CALENDAR_MONTH_HEIGHT, {
-          duration: CONSTANTS.ANIMATION_DURATION,
-          easing: Easing.out(Easing.ease),
-        });
-      }
-    },
-    [calendarHeight]
-  );
-
   // 캘린더 컨테이너 애니메이션 스타일
   const animatedCalendarStyle = useAnimatedStyle(() => {
     return {
@@ -598,6 +593,28 @@ export default function TransactionsScreen() {
           />
         </Animated.View>
 
+        {/* 안드로이드는 목록을 끝까지 올린 뒤 더 당겨지지 않아 당겨서 펼치기가 안 된다.
+            눌러서 바꾸는 손잡이를 두면 두 플랫폼 모두 되고, 펼칠 수 있다는 것도 보인다 */}
+        <Pressable
+          onPress={() =>
+            handleCalendarViewChange(
+              calendarViewType === 'week' ? 'month' : 'week'
+            )
+          }
+          style={styles.calendarToggle}
+          hitSlop={{ top: 8, bottom: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={
+            calendarViewType === 'week' ? '달력 펼치기' : '달력 접기'
+          }
+        >
+          <Ionicons
+            name={calendarViewType === 'week' ? 'chevron-down' : 'chevron-up'}
+            size={20}
+            color={colors.textSecondary}
+          />
+        </Pressable>
+
         {/* 거래 목록 */}
         <SectionList
           ref={listRef}
@@ -640,6 +657,10 @@ const styles = StyleSheet.create({
   },
   calendarContainer: {
     paddingHorizontal: 16,
+  },
+  calendarToggle: {
+    alignItems: 'center',
+    paddingVertical: 4,
   },
   headerTitle: {
     flexDirection: 'row',
