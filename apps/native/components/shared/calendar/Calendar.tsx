@@ -53,7 +53,10 @@ function CalendarContent({
   );
 
   // 제스처 핸들러 (v2 API)
+  // 주간·월간 전환은 scrollable 모드(거래 목록)에서만 쓴다. static(홈)에서도 켜 두면
+  // 캘린더 위에서 시작한 위아래 끌기를 이 제스처가 가져가 바깥 화면이 스크롤되지 않는다.
   const panGesture = Gesture.Pan()
+    .enabled(mode === 'scrollable')
     .onBegin(() => {
       dragY.value = 0;
     })
