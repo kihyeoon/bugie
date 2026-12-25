@@ -1,7 +1,7 @@
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
-import { APP_STORE_URL } from '@/constants/appStore';
+import { UPDATE_STORE_URL } from '@/constants/appStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useHideSplashOnMount } from '@/hooks/useHideSplashOnMount';
 import { useUpdatePrompt } from '@/hooks/useUpdatePrompt';
@@ -42,7 +42,7 @@ function ForceUpdateScreen() {
             styles.button,
             { backgroundColor: colors.tint, opacity: pressed ? 0.8 : 1 },
           ]}
-          onPress={() => Linking.openURL(APP_STORE_URL)}
+          onPress={() => Linking.openURL(UPDATE_STORE_URL)}
         >
           <Text style={styles.buttonText}>업데이트</Text>
         </Pressable>

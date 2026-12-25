@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Alert, Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { APP_STORE_URL } from '../constants/appStore';
+import { UPDATE_STORE_URL } from '../constants/appStore';
 import { useUpdatePrompt } from './useUpdatePrompt';
 
 const LAST_PROMPTED_VERSION_KEY = '@bugie/last_recommended_update_version';
@@ -37,7 +37,10 @@ export function useRecommendedUpdateAlert(ready: boolean) {
         await AsyncStorage.setItem(LAST_PROMPTED_VERSION_KEY, version);
         Alert.alert('새 버전이 나왔어요', message ?? DEFAULT_MESSAGE, [
           { text: '나중에', style: 'cancel' },
-          { text: '업데이트', onPress: () => Linking.openURL(APP_STORE_URL) },
+          {
+            text: '업데이트',
+            onPress: () => Linking.openURL(UPDATE_STORE_URL),
+          },
         ]);
       } catch (e) {
         console.warn('Recommended update alert error:', e);

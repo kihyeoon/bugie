@@ -35,6 +35,7 @@ export function buildInviteMessage(ledgerName: string, code: string): string {
     'Bugie 앱에서 코드를 입력하면 참여할 수 있어요.',
     buildInviteUrl(code),
     '',
+    // Google Play 주소는 안드로이드 출시 후에 넣는다. 그 전에는 열리지 않는 링크다 (BGI-59)
     `앱 설치: ${APP_STORE_URL}`,
   ].join('\n');
 }
