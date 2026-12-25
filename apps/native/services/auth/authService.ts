@@ -19,6 +19,15 @@ export interface AuthResult {
   error?: string;
 }
 
+/** 구글·애플 로그인 모듈이 던지는 오류. Error 객체가 아니라 code와 message만 담은 객체다. */
+const isSocialAuthError = (
+  error: unknown
+): error is GoogleAuthError | AppleAuthError =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  'message' in error;
+
 /**
  * OAuth 프로바이더별 로그인 처리
  */
@@ -92,11 +101,9 @@ const handleGoogleSignIn = async (): Promise<AuthResult> => {
 
     return { success: true };
   } catch (error) {
-    if (error instanceof Error && 'code' in error) {
-      const googleError = error as GoogleAuthError;
-
+    if (isSocialAuthError(error)) {
       // 사용자가 취소한 경우 에러로 처리하지 않음
-      if (googleError.code === 'CANCELLED') {
+      if (error.code === 'CANCELLED') {
         return {
           success: false,
           error: '',
@@ -105,7 +112,7 @@ const handleGoogleSignIn = async (): Promise<AuthResult> => {
 
       return {
         success: false,
-        error: googleError.message,
+        error: error.message,
       };
     }
 
@@ -161,11 +168,9 @@ const handleAppleSignIn = async (): Promise<AuthResult> => {
 
     return { success: true };
   } catch (error) {
-    if (error instanceof Error && 'code' in error) {
-      const appleError = error as AppleAuthError;
-
+    if (isSocialAuthError(error)) {
       // 사용자가 취소한 경우 에러로 처리하지 않음
-      if (appleError.code === 'CANCELLED') {
+      if (error.code === 'CANCELLED') {
         return {
           success: false,
           error: '',
@@ -174,7 +179,7 @@ const handleAppleSignIn = async (): Promise<AuthResult> => {
 
       return {
         success: false,
-        error: appleError.message,
+        error: error.message,
       };
     }
 

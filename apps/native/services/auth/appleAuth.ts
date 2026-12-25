@@ -117,9 +117,11 @@ const handleAppleSignInError = (error: unknown): AppleAuthError => {
         message: '알 수 없는 오류가 발생했습니다.',
       };
     default:
+      // 원문은 영어 기술 문구라 기록만 남기고 화면에는 우리 문구를 보여준다
+      console.error('Social sign-in error:', error);
       return {
         code: 'UNKNOWN',
-        message: appleError.message || 'Apple 로그인 중 오류가 발생했습니다.',
+        message: 'Apple 로그인 중 오류가 발생했습니다.',
       };
   }
 };
