@@ -27,7 +27,11 @@ import { useServices } from '@/contexts/ServiceContext';
 import { useFeedbackNudge } from '@/contexts/FeedbackNudgeContext';
 
 const APP_VERSION = Constants.expoConfig?.version ?? 'unknown';
-const OS_VERSION = String(Platform.Version);
+// 안드로이드의 Platform.Version은 API 레벨(36)이라 사용자가 아는 버전(16)을 따로 읽는다
+const OS_VERSION =
+  Platform.OS === 'android'
+    ? Platform.constants.Release
+    : String(Platform.Version);
 const OS_LABEL = Platform.OS === 'ios' ? 'iOS' : 'Android';
 /**
  * 답장 이메일은 지금 받지 않는다 — "답장 드릴게요"가 부담스러워 입력란을 뺐다(design.md §4.2).

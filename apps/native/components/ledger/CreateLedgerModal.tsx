@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   View,
   StyleSheet,
   KeyboardAvoidingView,
@@ -11,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { Colors } from '@/constants/Colors';
+import { PageSheetHandle, PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography, Card } from '@/components/ui';
 import { Ionicons } from '@expo/vector-icons';
@@ -79,10 +79,8 @@ export function CreateLedgerModal({
   };
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
@@ -93,7 +91,7 @@ export function CreateLedgerModal({
           style={[styles.container, { backgroundColor: colors.background }]}
         >
           {/* 드래그 핸들 */}
-          <View style={styles.dragHandle} />
+          <PageSheetHandle />
 
           {/* 헤더 */}
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -201,22 +199,13 @@ export function CreateLedgerModal({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </PageSheetModal>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  dragHandle: {
-    width: 36,
-    height: 5,
-    backgroundColor: '#C7C7CC',
-    borderRadius: 3,
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 8,
   },
   header: {
     flexDirection: 'row',

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   View,
   StyleSheet,
   TextInput,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
+import { PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography } from '@/components/ui/Typography';
 import { Button } from '@/components/ui/Button';
@@ -66,15 +66,13 @@ export function AddPaymentMethodModal({
   };
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={resetAndClose}
     >
       <KeyboardAvoidingView
         style={[styles.container, { backgroundColor: colors.background }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 30 : 0}
       >
         {/* 헤더 */}
@@ -243,7 +241,7 @@ export function AddPaymentMethodModal({
           </Button>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </PageSheetModal>
   );
 }
 
@@ -331,6 +329,6 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
-    paddingBottom: 40,
+    paddingBottom: Platform.select({ ios: 40, default: 16 }),
   },
 });

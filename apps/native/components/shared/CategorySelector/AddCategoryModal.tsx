@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { ToggleSwitch } from '@/components/ui';
+import { focusOnModalShow } from '@/utils/modalFocus';
 import type { CategoryType } from '@repo/core';
 import {
   CATEGORY_COLOR_PALETTE,
@@ -64,6 +65,7 @@ export function AddCategoryModal({
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const nameInputRef = useRef<TextInput>(null);
   const translateY = useRef(new Animated.Value(MODAL_HEIGHT)).current;
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -213,6 +215,7 @@ export function AddCategoryModal({
       animationType="none"
       statusBarTranslucent
       onRequestClose={handleClose}
+      onShow={() => focusOnModalShow(nameInputRef)}
     >
       <View style={styles.container}>
         {/* 배경 딤 처리 */}
@@ -269,6 +272,7 @@ export function AddCategoryModal({
                   카테고리 이름 *
                 </Text>
                 <TextInput
+                  ref={nameInputRef}
                   style={[
                     styles.input,
                     {
@@ -281,7 +285,7 @@ export function AddCategoryModal({
                   value={categoryName}
                   onChangeText={setCategoryName}
                   maxLength={20}
-                  autoFocus
+                  autoFocus={Platform.OS === 'ios'}
                 />
                 <Text
                   style={[styles.helperText, { color: colors.textSecondary }]}

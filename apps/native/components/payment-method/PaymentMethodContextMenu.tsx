@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import { getIoniconName, DEFAULT_CATEGORY_COLOR } from '@/constants/categories';
 import type { PaymentMethodEntity } from '@repo/core';
 
@@ -64,6 +65,7 @@ export function PaymentMethodContextMenu({
 }: PaymentMethodContextMenuProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
+  const paddingBottom = useBottomPadding(34);
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export function PaymentMethodContextMenu({
   return (
     <Animated.View style={[styles.overlay, { opacity }]} pointerEvents="auto">
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <View style={styles.menuContainer}>
+        <View style={[styles.menuContainer, { paddingBottom }]}>
           <Pressable
             style={[styles.menu, { backgroundColor: colors.background }]}
             onPress={(e) => e.stopPropagation()}
@@ -147,7 +149,6 @@ const styles = StyleSheet.create({
   },
   menuContainer: {
     paddingHorizontal: 16,
-    paddingBottom: 34,
   },
   menu: {
     borderRadius: 14,

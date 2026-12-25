@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   View,
   StyleSheet,
   TextInput,
@@ -10,6 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Colors } from '@/constants/Colors';
+import { PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography } from '@/components/ui/Typography';
 import {
@@ -86,10 +86,8 @@ export function InviteMemberModal({
   };
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
@@ -190,7 +188,7 @@ export function InviteMemberModal({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </PageSheetModal>
   );
 }
 

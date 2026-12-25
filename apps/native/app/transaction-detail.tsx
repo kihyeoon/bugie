@@ -11,6 +11,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import { useTransactionDetail } from '@/hooks/useTransactionDetail';
 import { Typography } from '@/components/ui/Typography';
 import { Button } from '@/components/ui/Button';
@@ -39,6 +40,7 @@ const DELETED_USER_LABEL = '탈퇴한 사용자';
 export default function TransactionDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colorScheme = useColorScheme();
+  const paddingBottom = useBottomPadding(40);
   const colors = Colors[colorScheme ?? 'light'];
   const {
     transaction,
@@ -428,7 +430,7 @@ export default function TransactionDetailScreen() {
         <View
           style={[
             styles.deleteButtonContainer,
-            { backgroundColor: colors.background },
+            { backgroundColor: colors.background, paddingBottom },
           ]}
         >
           <Pressable
@@ -602,8 +604,7 @@ const styles = StyleSheet.create({
   infoSection: {},
   deleteButtonContainer: {
     paddingHorizontal: 24,
-    paddingVertical: 16,
-    paddingBottom: 40,
+    paddingTop: 16,
   },
   deleteButton: {
     paddingVertical: 16,

@@ -65,7 +65,7 @@ const CALENDAR_HEIGHT: Record<CalendarViewType, number> = {
 };
 
 // 홈에서 고른 날짜의 내역을 보러 오는 화면이라 주간으로 시작해 목록 자리를 넓게 둔다.
-// 달 전체가 필요하면 캘린더를 아래로 당겨 월간으로 펼친다.
+// 달 전체가 필요하면 헤더의 월을 누르거나 캘린더를 아래로 당겨 월간으로 펼친다.
 const INITIAL_CALENDAR_VIEW: CalendarViewType = 'week';
 
 // SectionList 가시성 설정
@@ -77,10 +77,15 @@ const viewabilityConfig = {
 // 헤더 타이틀 컴포넌트
 const HeaderTitle = ({
   date,
+  expanded,
+  onToggleExpanded,
   onPrevMonth,
   onNextMonth,
 }: {
   date: Date;
+  /** 캘린더가 월간으로 펼쳐져 있는지 */
+  expanded: boolean;
+  onToggleExpanded: () => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
 }) => {
@@ -94,9 +99,17 @@ const HeaderTitle = ({
       <Pressable onPress={onPrevMonth} style={styles.monthNavButton}>
         <Ionicons name="caret-back" size={16} color={colors.text} />
       </Pressable>
-      <Typography variant="h3" weight="600" style={{ marginHorizontal: 20 }}>
-        {monthText}
-      </Typography>
+      <Pressable
+        onPress={onToggleExpanded}
+        style={styles.monthTitle}
+        accessibilityRole="button"
+        accessibilityLabel={`${monthText}, 달력 ${expanded ? '접기' : '펼치기'}`}
+        accessibilityState={{ expanded }}
+      >
+        <Typography variant="h3" weight="600">
+          {monthText}
+        </Typography>
+      </Pressable>
       <Pressable onPress={onNextMonth} style={styles.monthNavButton}>
         <Ionicons name="caret-forward" size={16} color={colors.text} />
       </Pressable>
@@ -202,6 +215,11 @@ export default function TransactionsScreen() {
     },
     [calendarHeight]
   );
+
+  const handleToggleCalendar = useCallback(() => {
+    handleCalendarViewChange(calendarViewType === 'month' ? 'week' : 'month');
+  }, [calendarViewType, handleCalendarViewChange]);
+
   const listRef =
     useRef<SectionList<TransactionWithDetails, { date: string }>>(null);
   const isProgrammaticScroll = useRef(false);
@@ -571,6 +589,8 @@ export default function TransactionsScreen() {
         center={
           <HeaderTitle
             date={selectedDate}
+            expanded={calendarViewType === 'month'}
+            onToggleExpanded={handleToggleCalendar}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
           />
@@ -643,6 +663,9 @@ const styles = StyleSheet.create({
   },
   monthNavButton: {
     padding: 8,
+  },
+  monthTitle: {
+    paddingHorizontal: 20,
   },
   listContent: {
     // 빈 목록 상태가 캘린더 아래 남은 공간을 채워 가운데 오도록

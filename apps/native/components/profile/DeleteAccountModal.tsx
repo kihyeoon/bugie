@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   StyleSheet,
   TextInput,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import { Typography, Button } from '../ui';
 import { Colors } from '@/constants/Colors';
+import { PageSheetHandle, PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Ionicons } from '@expo/vector-icons';
 import { DELETE_ACCOUNT } from '@repo/core';
@@ -69,10 +69,8 @@ export function DeleteAccountModal({
   };
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
@@ -80,7 +78,7 @@ export function DeleteAccountModal({
         style={[styles.container, { backgroundColor: colors.background }]}
       >
         {/* 드래그 핸들 */}
-        <View style={styles.dragHandle} />
+        <PageSheetHandle />
 
         {/* 헤더 */}
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -301,22 +299,13 @@ export function DeleteAccountModal({
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </Modal>
+    </PageSheetModal>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  dragHandle: {
-    width: 36,
-    height: 5,
-    backgroundColor: '#C7C7CC',
-    borderRadius: 3,
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 8,
   },
   header: {
     flexDirection: 'row',

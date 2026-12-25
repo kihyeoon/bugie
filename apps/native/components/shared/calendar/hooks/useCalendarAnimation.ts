@@ -70,29 +70,9 @@ export function useCalendarAnimation(
     };
   });
 
-  const animatedHeaderStyle = useAnimatedStyle(() => {
-    if (mode !== 'scrollable') {
-      return {
-        opacity: 1,
-        height: 40,
-      };
-    }
-
-    // 헤더 축소 애니메이션
-    const opacity = interpolate(isExpanded.value, [0, 1], [0.8, 1]);
-
-    const height = interpolate(isExpanded.value, [0, 1], [30, 40]);
-
-    return {
-      opacity,
-      height,
-    };
-  });
-
   return {
     animatedContainerStyle,
     animatedWeekStyle,
-    animatedHeaderStyle,
     isExpanded,
   };
 }

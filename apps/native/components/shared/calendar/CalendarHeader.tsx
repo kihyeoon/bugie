@@ -51,7 +51,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 8,
-    paddingVertical: 12,
+    paddingTop: 12,
+    // 요일 행의 위 여백만큼 겹쳐 간격을 좁힌다. 높이를 고정하면 안드로이드에서 넘친 글자가 잘린다
+    marginBottom: -8,
   },
   title: {
     fontSize: 17,

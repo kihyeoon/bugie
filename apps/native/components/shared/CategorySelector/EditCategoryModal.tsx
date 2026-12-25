@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  Modal,
   StyleSheet,
   TouchableOpacity,
   TextInput,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
+import { PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import type { Category } from '@repo/types';
 import {
@@ -101,10 +101,8 @@ export default function EditCategoryModal({
   if (!visible || !category) return null;
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
@@ -233,7 +231,7 @@ export default function EditCategoryModal({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </PageSheetModal>
   );
 }
 
@@ -246,7 +244,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 60,
+    paddingTop: Platform.select({ ios: 60, default: 16 }),
     paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.1)',

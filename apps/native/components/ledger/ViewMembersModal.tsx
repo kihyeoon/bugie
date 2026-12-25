@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Modal,
   View,
   StyleSheet,
   ScrollView,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Colors } from '@/constants/Colors';
+import { PageSheetModal } from '@/components/shared/PageSheetModal';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography } from '@/components/ui/Typography';
 import {
@@ -274,10 +274,8 @@ export function ViewMembersModal({
   };
 
   return (
-    <Modal
+    <PageSheetModal
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
       <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -407,7 +405,7 @@ export function ViewMembersModal({
           })}
         </ScrollView>
       </View>
-    </Modal>
+    </PageSheetModal>
   );
 }
 

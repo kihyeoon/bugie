@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Typography } from '@/components/ui/Typography';
+import { PageSheetHandle } from '@/components/shared/PageSheetModal';
 
 interface ModalHeaderProps {
   title: string;
@@ -32,7 +33,7 @@ export function ModalHeader({
 
   return (
     <>
-      {showDragHandle && <View style={styles.dragHandle} />}
+      {showDragHandle && <PageSheetHandle />}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         {/* 제목: 좌우 액션과 무관하게 항상 정중앙 */}
         <View style={styles.titleWrap} pointerEvents="none">
@@ -74,15 +75,6 @@ export function ModalHeaderButton({
 }
 
 const styles = StyleSheet.create({
-  dragHandle: {
-    width: 36,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#C7C7CC',
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 8,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

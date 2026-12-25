@@ -47,7 +47,19 @@
           "iosUrlScheme": "com.googleusercontent.apps.779920031557-mqo7v6d7c6511r708af82hi7ghqra666"
         }
       ],
-      "@react-native-community/datetimepicker",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": { "light": "#3182F6", "dark": "#4E7EFF" },
+              "windowBackground": { "light": "#FFFFFF", "dark": "#242D3C" },
+              "textColorPrimary": { "light": "#191F28", "dark": "#FFFFFF" },
+              "textColorSecondary": { "light": "#8B95A1", "dark": "#B0B8C1" }
+            }
+          }
+        }
+      ],
       "expo-font",
       "expo-secure-store",
       "expo-web-browser"

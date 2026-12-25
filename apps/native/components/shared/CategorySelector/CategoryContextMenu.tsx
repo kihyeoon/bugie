@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getIoniconName } from '@/constants/categories';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import type { Category } from '@repo/types';
 
 interface CategoryContextMenuProps {
@@ -64,6 +65,7 @@ export default function CategoryContextMenu({
 }: CategoryContextMenuProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
+  const paddingBottom = useBottomPadding(34);
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function CategoryContextMenu({
   return (
     <Animated.View style={[styles.overlay, { opacity }]} pointerEvents="auto">
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <View style={styles.menuContainer}>
+        <View style={[styles.menuContainer, { paddingBottom }]}>
           <Pressable
             style={[styles.menu, { backgroundColor: colors.background }]}
             onPress={(e) => e.stopPropagation()}
@@ -146,7 +148,6 @@ const styles = StyleSheet.create({
   },
   menuContainer: {
     paddingHorizontal: 16,
-    paddingBottom: 34, // Safe area bottom
   },
   menu: {
     borderRadius: 14,

@@ -10,6 +10,7 @@ import {
 import { router, useFocusEffect } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import { Typography, Card } from '@/components/ui';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useLedger } from '@/contexts/LedgerContext';
@@ -19,6 +20,7 @@ import { ScreenHeader } from '@/components/shared/ScreenHeader';
 
 export default function LedgerManagementScreen() {
   const colorScheme = useColorScheme();
+  const paddingBottom = useBottomPadding(40);
   const colors = Colors[colorScheme ?? 'light'];
   const {
     ledgers,
@@ -143,7 +145,7 @@ export default function LedgerManagementScreen() {
       <View style={styles.container}>
         <ScrollView
           style={styles.content}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom }]}
           showsVerticalScrollIndicator={false}
         >
           {/* 가계부 목록 */}
@@ -259,7 +261,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingTop: 16,
-    paddingBottom: 40,
   },
   ledgerSection: {
     marginHorizontal: 16,

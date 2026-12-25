@@ -1,6 +1,7 @@
 import { Tabs, Redirect, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HapticTab } from '@/components/HapticTab';
 import { CustomTabBarButton } from '@/components/CustomTabBarButton';
@@ -14,7 +15,9 @@ import { useFeedbackNudge } from '@/contexts/FeedbackNudgeContext';
 import { FeedbackNudgeBubble } from '@/components/feedback/FeedbackNudgeBubble';
 import { FeedbackNudgeRules } from '@repo/core';
 
+/** iOS 값은 홈 인디케이터 자리까지 더한 높이다. 안드로이드는 시스템 버튼 높이가 기기마다 달라 따로 더한다 */
 const TAB_BAR_HEIGHT = Platform.select({ ios: 80, default: 60 });
+const TAB_BAR_PADDING = 8;
 /** 말풍선 카드가 탭 바 윗선 아래로 들어오는 길이. 걸쳐 있어야 꼬리가 탭 안쪽까지 내려가 더보기를 가리킨다 */
 const BUBBLE_INTO_TAB_BAR = 4;
 
@@ -22,6 +25,9 @@ export default function TabLayout() {
   const colors = Colors[useColorScheme()];
   const { user } = useAuth();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const systemBarHeight = Platform.OS === 'ios' ? 0 : insets.bottom;
+  const tabBarHeight = TAB_BAR_HEIGHT + systemBarHeight;
   const nudge = useFeedbackNudge();
   const { hideBubble } = nudge;
   // 저장값을 읽기 전에는 그리지 않는다(깜빡임 방지)
@@ -52,15 +58,15 @@ export default function TabLayout() {
               borderTopWidth: 1,
               borderTopColor: colors.border,
               paddingTop: 4,
-              height: TAB_BAR_HEIGHT,
+              height: tabBarHeight,
             },
             default: {
               backgroundColor: colors.background,
               borderTopWidth: 1,
               borderTopColor: colors.border,
-              height: TAB_BAR_HEIGHT,
-              paddingTop: 8,
-              paddingBottom: 8,
+              height: tabBarHeight,
+              paddingTop: TAB_BAR_PADDING,
+              paddingBottom: TAB_BAR_PADDING + systemBarHeight,
             },
           }),
           tabBarLabelStyle: {
@@ -125,7 +131,7 @@ export default function TabLayout() {
       {/* 홈이 띄우기로 정하면 여기서 그린다. 탭 바보다 위 층이라 탭 바에 걸칠 수 있다(design.md §8.2) */}
       {nudge.bubbleVisible && (
         <FeedbackNudgeBubble
-          bottom={TAB_BAR_HEIGHT - BUBBLE_INTO_TAB_BAR}
+          bottom={tabBarHeight - BUBBLE_INTO_TAB_BAR}
           onPress={handleBubblePress}
           onClose={hideBubble}
         />

@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { focusOnModalShow } from '@/utils/modalFocus';
 import { Typography } from '@/components/ui/Typography';
 
 interface EditTextModalProps {
@@ -84,7 +85,7 @@ export function EditTextModal({
       setText(initialValue || '');
       setError(null);
       // 모달과 키보드가 동시에 올라오도록 즉시 포커스
-      inputRef.current?.focus();
+      if (Platform.OS === 'ios') inputRef.current?.focus();
     }
   }, [visible, initialValue]);
 
@@ -191,6 +192,7 @@ export function EditTextModal({
       transparent={true}
       animationType="none"
       onRequestClose={handleClose}
+      onShow={() => focusOnModalShow(inputRef)}
     >
       <View style={styles.container}>
         {/* 어두운 배경 */}

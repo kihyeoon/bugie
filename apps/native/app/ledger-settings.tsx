@@ -3,6 +3,7 @@ import { StyleSheet, View, ScrollView, Alert } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import { Typography, DetailRow, DetailSection } from '@/components/ui';
 import { useLedger } from '@/contexts/LedgerContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +18,7 @@ import { ScreenHeader } from '@/components/shared/ScreenHeader';
 
 export default function LedgerSettingsScreen() {
   const colorScheme = useColorScheme();
+  const paddingBottom = useBottomPadding(40);
   const colors = Colors[colorScheme ?? 'light'];
   const params = useLocalSearchParams<{
     ledgerId: string;
@@ -281,7 +283,7 @@ export default function LedgerSettingsScreen() {
       <View style={styles.container}>
         <ScrollView
           style={styles.content}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom }]}
           showsVerticalScrollIndicator={false}
         >
           {/* 가계부 정보 섹션 */}
@@ -467,7 +469,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingTop: 16,
-    paddingBottom: 40,
   },
   infoSection: {
     marginHorizontal: 16,

@@ -23,8 +23,10 @@ function CalendarContent({
 > & {
   showHeader?: boolean;
 }) {
-  const { animatedContainerStyle, animatedHeaderStyle, animatedWeekStyle } =
-    useCalendarAnimation(scrollY, animationConfig);
+  const { animatedContainerStyle, animatedWeekStyle } = useCalendarAnimation(
+    scrollY,
+    animationConfig
+  );
 
   const { currentMonth, changeMonth, mode, viewType } = useCalendar();
 
@@ -97,13 +99,11 @@ function CalendarContent({
         style={[styles.container, animatedContainerStyle, containerStyle]}
       >
         {showHeader && (
-          <Animated.View style={animatedHeaderStyle}>
-            <CalendarHeader
-              currentMonth={currentMonth}
-              onPrevMonth={handlePrevMonth}
-              onNextMonth={handleNextMonth}
-            />
-          </Animated.View>
+          <CalendarHeader
+            currentMonth={currentMonth}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+          />
         )}
 
         <CalendarWeekDays />

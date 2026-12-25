@@ -134,6 +134,9 @@ app/
 - `components/shared/` — 도메인 공유 컴포넌트 (Calendar, CategorySelector, EditTextModal, ScreenHeader 등)
 - `components/{domain}/` — 도메인 전용 (`ledger/`, `transaction/`, `profile/`, `auth/`)
 
+전체 폭 모달은 RN `Modal`의 `pageSheet`를 직접 쓰지 않고 `PageSheetModal`을 쓴다. 안드로이드는 화면 전체를 덮어서
+상태 표시줄·시스템 버튼 자리를 비워야 한다. 화면 맨 아래 버튼의 여백은 `useBottomPadding`으로 준다.
+
 ## TypeScript 설정
 
 | tsconfig | 용도 |

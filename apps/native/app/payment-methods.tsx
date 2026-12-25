@@ -10,6 +10,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useBottomPadding } from '@/hooks/useBottomPadding';
 import { Typography } from '@/components/ui/Typography';
 import { Card } from '@/components/ui/Card';
 import {
@@ -28,6 +29,7 @@ import { ScreenHeader } from '@/components/shared/ScreenHeader';
 export default function PaymentMethodsScreen() {
   const { ledgerId } = useLocalSearchParams<{ ledgerId: string }>();
   const colorScheme = useColorScheme();
+  const paddingBottom = useBottomPadding(40);
   const colors = Colors[colorScheme ?? 'light'];
   const { user } = useAuth();
   const { currentLedger } = useLedger();
@@ -142,7 +144,7 @@ export default function PaymentMethodsScreen() {
           </View>
         ) : (
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[styles.scrollContent, { paddingBottom }]}
             showsVerticalScrollIndicator={false}
           >
             {sections.map((section, sectionIndex) => (
@@ -208,7 +210,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingTop: 16,
-    paddingBottom: 40,
   },
   sectionHeader: {
     paddingHorizontal: 20,
