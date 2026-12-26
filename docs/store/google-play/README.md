@@ -26,7 +26,7 @@
 | 연락처 이메일 | kihyeoon@gmail.com (공개됨) |
 | 개인정보 처리방침 | https://imkion.notion.site/2d5e1b1c6cbb80a4a6efe15714c1aa80 |
 
-앱 이름은 한글로 정했다(2026-12-26 사용자 결정). 휴대전화 홈 화면에 보이는 이름은 앱 설정값이라 아직 `Bugie`다.
+앱 이름은 한글로 정했다(2026-12-26 사용자 결정). 안드로이드 홈 화면에 보이는 이름은 `부기`다(`plugins/withAndroidAppName.js`). iOS는 `Bugie` 그대로다.
 
 **간단한 설명 (80자)**
 

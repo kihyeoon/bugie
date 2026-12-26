@@ -60,6 +60,7 @@
           }
         }
       ],
+      ["./plugins/withAndroidAppName", { "name": "부기" }],
       "expo-font",
       "expo-secure-store",
       "expo-web-browser"

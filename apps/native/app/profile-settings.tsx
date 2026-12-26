@@ -112,7 +112,7 @@ export default function ProfileSettingsScreen() {
         text: '공유',
         onPress: () => {
           Share.share({
-            message: `제 Bugie 계정 이메일이에요.\n${email}`,
+            message: `제 부기 계정 이메일이에요.\n${email}`,
           }).catch(() => undefined);
         },
       },

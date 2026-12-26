@@ -75,7 +75,7 @@ export default function LoginScreen() {
                 resizeMode="contain"
               />
             </View>
-            <Text style={styles.greeting}>Bugie</Text>
+            <Text style={styles.greeting}>부기</Text>
             <Text style={styles.subtitle}>함께 만드는 우리의 가계부</Text>
           </View>
 

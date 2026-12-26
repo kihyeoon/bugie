@@ -181,7 +181,7 @@ export function InviteMemberModal({
               color="secondary"
               style={styles.infoText}
             >
-              초대할 사용자는 Bugie 계정이 있어야 합니다.
+              초대할 사용자는 부기 계정이 있어야 합니다.
               {'\n'}
               초대 후 즉시 가계부에 접근할 수 있습니다.
             </Typography>

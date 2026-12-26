@@ -116,7 +116,7 @@ export default function ProfileSetupScreen() {
       >
         <View style={styles.headerSection}>
           <Text style={styles.title} accessibilityRole="header">
-            Bugie에서 쓸 닉네임을 정해주세요
+            부기에서 쓸 닉네임을 정해주세요
           </Text>
           <Text style={styles.subtitle}>
             함께 쓰는 사람에게 이 닉네임으로 보여요. 나중에 설정에서 바꿀 수
