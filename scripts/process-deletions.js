@@ -111,7 +111,8 @@ async function processAccountDeletions() {
       );
 
       for (const profile of result.profiles_to_delete) {
-        const userInfo = `${profile.original_email || profile.user_id}`;
+        // 저장소가 공개라 로그도 공개된다. 이메일 대신 ID만 남긴다.
+        const userInfo = profile.user_id;
 
         if (isDryRun) {
           console.log(`  [DRY RUN] Would delete: ${userInfo}`);
@@ -146,7 +147,6 @@ async function processAccountDeletions() {
           const errorMsg = err.message || 'Unknown error';
           errors.push({
             user_id: profile.user_id,
-            email: profile.original_email,
             error: errorMsg,
           });
           console.error(`  ❌ Failed to delete ${userInfo}: ${errorMsg}`);
