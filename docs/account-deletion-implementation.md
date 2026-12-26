@@ -2,6 +2,8 @@
 
 > **최종 업데이트**: 2025-08-28 - 용어 정리 및 중복 컬럼 제거 (anonymized → processed)
 
+> **2026-12-27 변경** (`20261227000001`): `deleted_accounts`에는 회원 ID와 가입일(`signed_up_at`)·탈퇴일만 남긴다(`email_hash` 제거). `process_account_deletions_clean`은 없앴다. 배치가 `purge_expired_data()`도 불러 지운 지 30일 지난 거래·가계부와 1년 지난 로그인 기록을 지운다. 아래 SQL 예시는 도입 당시 내용이다.
+
 ## 📋 개요
 
 Bugie 서비스의 회원 탈퇴 프로세스는 사용자의 개인정보를 보호하면서도 데이터 무결성을 유지하는 균형잡힌 접근을 목표로 합니다.

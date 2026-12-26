@@ -204,25 +204,25 @@ export interface Database {
           auth_deleted_at: string | null;
           created_at: string | null;
           deleted_at: string;
-          email_hash: string;
           id: string;
           original_user_id: string;
+          signed_up_at: string | null;
         };
         Insert: {
           auth_deleted_at?: string | null;
           created_at?: string | null;
           deleted_at: string;
-          email_hash: string;
           id?: string;
           original_user_id: string;
+          signed_up_at?: string | null;
         };
         Update: {
           auth_deleted_at?: string | null;
           created_at?: string | null;
           deleted_at?: string;
-          email_hash?: string;
           id?: string;
           original_user_id?: string;
+          signed_up_at?: string | null;
         };
         Relationships: [];
       };
@@ -710,7 +710,6 @@ export interface Database {
         };
         Returns: string;
       };
-      cleanup_old_deleted_data: { Args: never; Returns: undefined };
       create_user_profile: {
         Args: {
           p_avatar_url?: string;
@@ -763,7 +762,6 @@ export interface Database {
         Returns: boolean;
       };
       process_account_deletions: { Args: never; Returns: Json };
-      process_account_deletions_clean: { Args: never; Returns: Json };
       process_account_deletions_v2: { Args: never; Returns: Json };
       restore_deleted_account: {
         Args: { target_user_id: string };

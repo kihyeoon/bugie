@@ -6,7 +6,7 @@
  * 이 스크립트는 GitHub Actions에서 매일 실행되어:
  * 1. 30일 경과한 탈퇴 계정을 완전 삭제 (profiles 테이블)
  * 2. auth.users에서 해당 계정 삭제
- * 3. 관련 데이터의 created_by를 NULL로 설정하여 데이터는 보존
+ * 3. 보관 기간이 지난 데이터 삭제 (purge_expired_data)
  * 4. 처리 결과를 로깅
  */
 
@@ -156,9 +156,26 @@ async function processAccountDeletions() {
       console.log('\n✨ No accounts to delete today');
     }
 
-    // Step 3: 작업 로그 저장
+    // Step 3: 보관 기간이 지난 데이터 삭제
+    let purged = null;
     if (!isDryRun) {
-      console.log('\n💾 Step 3: Saving job log...');
+      console.log('\n🧹 Step 3: Purging expired data...');
+
+      const { data, error: purgeError } =
+        await supabase.rpc('purge_expired_data');
+
+      if (purgeError) {
+        errors.push({ step: 'purge', error: purgeError.message });
+        console.error(`  ❌ Purge failed: ${purgeError.message}`);
+      } else {
+        purged = data;
+        console.log(`  ✅ Purged: ${JSON.stringify(purged)}`);
+      }
+    }
+
+    // Step 4: 작업 로그 저장
+    if (!isDryRun) {
+      console.log('\n💾 Step 4: Saving job log...');
 
       const { error: logError } = await supabase
         .from('deletion_job_logs')
@@ -171,6 +188,7 @@ async function processAccountDeletions() {
             dry_run: false,
             duration_ms: result.duration_ms,
             total_processed: result.profiles_to_delete?.length || 0,
+            purged,
           },
         });
 

@@ -807,7 +807,7 @@ where b.deleted_at is null;
 | **통계 조회** |
 | `get_ledger_monthly_stats(ledger_id, year, month)` | uuid, int, int | TABLE | 월별 통계 조회 |
 | **유지보수** |
-| `cleanup_old_deleted_data()` | 없음 | void | 30일 경과 soft delete 데이터 정리 |
+| `purge_expired_data()` | 없음 | json | 지운 지 30일 지난 거래·가계부, 1년 지난 로그인 기록 삭제 (매일 배치가 호출) |
 
 #### 1. 시스템 초기화 함수
 
@@ -1108,33 +1108,8 @@ $$ language plpgsql security definer;
 
 #### 유지보수 함수
 
-```sql
--- Soft Delete된 데이터 완전 삭제 (30일 경과)
-create or replace function cleanup_old_deleted_data()
-returns void as $$
-begin
-  delete from transactions
-  where deleted_at is not null
-    and deleted_at < now() - interval '30 days';
-
-  delete from budgets
-  where deleted_at is not null
-    and deleted_at < now() - interval '30 days';
-
-  delete from categories
-  where deleted_at is not null
-    and deleted_at < now() - interval '30 days';
-
-  delete from ledger_members
-  where deleted_at is not null
-    and deleted_at < now() - interval '30 days';
-
-  delete from ledgers
-  where deleted_at is not null
-    and deleted_at < now() - interval '30 days';
-end;
-$$ language plpgsql;
-```
+`purge_expired_data()`: 지운 지 30일 지난 거래·가계부와 1년 지난 로그인 기록을 완전히 삭제한다.
+정의는 `supabase/migrations/20261227000001_purge_expired_data.sql`에 있고, 매일 `scripts/process-deletions.js`가 부른다.
 
 ### 🚀 배포 및 초기화
 
@@ -1435,7 +1410,7 @@ values ('가계부_ID', '수입_카테고리_ID', 50000, 'expense', '제목');
 
 ```sql
 -- 매월 실행: 30일 이상 된 soft delete 데이터 완전 삭제
-select cleanup_old_deleted_data();
+select purge_expired_data();
 
 -- 디스크 사용량 모니터링
 select
@@ -1486,7 +1461,7 @@ limit 10;
 
 | 함수명 | 용도 | Security |
 |--------|------|----------|
-| `cleanup_old_deleted_data()` | 30일 경과 소프트 삭제 데이터 완전 삭제 | - |
+| `purge_expired_data()` | 보관 기간이 지난 데이터 완전 삭제 | - |
 
 ## 📋 마이그레이션 히스토리
 
