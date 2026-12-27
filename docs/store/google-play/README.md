@@ -163,7 +163,7 @@ No bank connection or payments.
 
 ## 7. 처리방침 수정본
 
-공개할 문구: [`docs/store/legal/privacy-policy.md`](../legal/privacy-policy.md). 아직 공개하지 않았다. 공개할 때 최종 수정일과 삭제 안내 페이지 주소를 채운다.
+공개할 문구: [`docs/store/legal/privacy-policy.md`](../legal/privacy-policy.md). 2026-12-27 공개했다.
 
 **공개 전에 할 것:** 마이그레이션 `20261227000001`(보관 기간이 지난 데이터 삭제)을 운영에 반영하고, 삭제 작업이 한 번 성공한 것을 확인한다. 그 전에는 문구와 실제 동작이 다르다.
 
@@ -174,3 +174,12 @@ No bank connection or payments.
 | 탈퇴 기록(`deleted_accounts`) | 계속 | 회원 ID와 가입·탈퇴 날짜만(통계용). 이메일에서 만든 값은 저장하지 않음 |
 
 IP 주소는 현재 로그인 정보(`auth.sessions`)에만 있고, 이 정보가 지워지면 함께 없어진다.
+
+**공개 순서**
+
+1. 삭제 작업 결과 확인(`deletion_job_logs.details->'purged'`)
+2. 삭제 안내: 2026-12-27 게시함. https://imkion.notion.site/442e1b1c6cbb814abf7dd24437e5a189
+3. 처리방침: 2026-12-27 기존 페이지(`2d5e1b1c6cbb80a4a6efe15714c1aa80`) 내용을 바꿈. 주소는 그대로다. 삭제 안내는 일반 링크로 넣으면 Notion 앱으로 넘어가므로 페이지 멘션으로 넣는다
+4. 로그인하지 않은 브라우저에서 두 주소와 링크가 열리는 것을 확인함. 남은 일: Play Console에 두 주소 넣기
+
+변경 안내는 메일 없이 페이지에만 표시한다(2026-12-27 사용자 결정).
