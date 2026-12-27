@@ -46,7 +46,7 @@ select a_ledger, 'aaaaaaaa-0000-4000-8000-000000000001', false, 'a 카드' from 
 
 -- 1) 유예 기간 안에 다시 로그인하면 복구된다
 select pg_temp.withdraw('aaaaaaaa-0000-4000-8000-000000000001');
-select process_account_deletions();
+select delete_expired_accounts();
 select is((select count(*) from ledgers, t where id = a_ledger), 1::bigint, '30일 전에는 배치가 가계부를 지우지 않는다');
 select is(restore_deleted_account('aaaaaaaa-0000-4000-8000-000000000001')->>'success', 'true', '복구에 성공한다');
 select results_eq(
@@ -59,7 +59,7 @@ select is_empty(
 -- 2) 30일이 지나면 혼자 쓰던 가계부까지 지운다
 select pg_temp.withdraw('aaaaaaaa-0000-4000-8000-000000000001');
 update profiles set deleted_at = now() - interval '31 days' where id = 'aaaaaaaa-0000-4000-8000-000000000001';
-select is(process_account_deletions()->>'deleted_count', '1', '배치가 계정 하나를 처리한다');
+select is(delete_expired_accounts()->>'deleted', '1', '배치가 계정 하나를 처리한다');
 select is_empty($$ select 1 from profiles where id = 'aaaaaaaa-0000-4000-8000-000000000001' $$, '프로필이 지워진다');
 select is_empty($$ select 1 from ledgers, t where id = a_ledger $$, '혼자 쓰던 가계부가 지워진다');
 select is_empty($$ select 1 from transactions where title = 'a 혼자' $$, '그 가계부의 거래가 지워진다');
@@ -75,7 +75,7 @@ create temp table t2 as select id as c_ledger from ledgers where created_by = 'a
 select pg_temp.withdraw('aaaaaaaa-0000-4000-8000-000000000002');
 insert into ledger_members (ledger_id, user_id, role) select c_ledger, 'bbbbbbbb-0000-4000-8000-000000000001', 'member' from t2;
 update profiles set deleted_at = now() - interval '31 days' where id = 'aaaaaaaa-0000-4000-8000-000000000002';
-select process_account_deletions();
+select delete_expired_accounts();
 select isnt_empty($$ select 1 from ledgers, t2 where id = c_ledger $$, '다른 멤버가 있는 가계부는 남는다');
 select isnt_empty($$ select 1 from ledgers, t where id = b_ledger $$, '관계없는 사람의 가계부는 그대로다');
 
@@ -86,7 +86,7 @@ insert into ledger_members (ledger_id, user_id, role) select d_ledger, 'bbbbbbbb
 select soft_delete_ledger(d_ledger) from t3;
 select pg_temp.withdraw('aaaaaaaa-0000-4000-8000-000000000003');
 update profiles set deleted_at = now() - interval '31 days' where id = 'aaaaaaaa-0000-4000-8000-000000000003';
-select process_account_deletions();
+select delete_expired_accounts();
 select is_empty($$ select 1 from ledgers, t3 where id = d_ledger $$, '이미 지운 공유 가계부도 지워진다');
 
 select * from finish();

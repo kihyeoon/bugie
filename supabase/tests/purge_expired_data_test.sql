@@ -53,7 +53,7 @@ select ok(
 -- 탈퇴 기록에는 이메일에서 만든 값을 남기지 않는다
 select hasnt_column('public', 'deleted_accounts', 'email_hash', '변환한 이메일 값을 저장하지 않는다');
 update profiles set deleted_at = now() - interval '31 days', created_at = '2026-01-02 03:04:05+00' where id = 'aaaaaaaa-0000-4000-8000-0000000000a1';
-select ok(process_account_deletions()::text not like '%@purge.test%', '배치 결과에 이메일이 없다');
+select ok(delete_expired_accounts()::text not like '%@purge.test%', '배치 결과에 이메일이 없다');
 
 select results_eq(
   $$ select signed_up_at from deleted_accounts where original_user_id = 'aaaaaaaa-0000-4000-8000-0000000000a1' $$,
