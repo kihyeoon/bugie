@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 1 | 탈퇴해도 가계부 내용이 남음 | 마이그레이션 `20261226000001`로 고치고 2026-12-26 운영에 반영 | 끝. 이미 탈퇴한 사람이 남긴 가계부 11개(거래 4건)도 같은 날 삭제 |
 | 2 | 계정 삭제를 요청하는 웹 페이지 | 없음. 앱에서 계정을 만들 수 있으면 필수 | 5절 문구로 페이지를 만들고 주소 등록 |
-| 3 | 심사용 로그인 | 안드로이드는 구글 로그인뿐이고 테스트 로그인은 개발용 앱에만 있음 | 영어 안내문만 내고 먼저 시도(6절). 거절되면 심사용 이메일 로그인 추가 |
+| 3 | 심사용 로그인 | 이메일 로그인 화면을 안드로이드에 추가(2026-12-28) | 심사용 계정 만들기, Play Console에 입력(6절) |
 | 4 | 처리방침이 실제 동작과 다름 | 데이터 보안 양식과도 어긋남 | 7절대로 수정 |
 | 5 | Google Cloud의 구글 로그인 게시 상태 | '테스트 중', 테스트 사용자 0명. 등록하지 않은 계정 하나로는 로그인됨 | 그대로 둔다. 이름·이메일 같은 기본 정보만 받는 로그인은 '테스트 중'이어도 등록하지 않은 계정이 쓸 수 있다([공식 안내](https://support.google.com/cloud/answer/15549945?hl=en)). 비공개 테스트 전에 두 번째 계정으로 한 번 확인 |
 
@@ -133,32 +133,34 @@
 
 ## 6. 심사용 로그인
 
-**심사 전용 구글 계정은 쓰지 않는다.** 사용자가 전에 시도했을 때 2단계 인증을 끌 수 없어 실패했다. 백업 코드도 한 번씩만 쓸 수 있어 "재사용 가능한 로그인 정보" 요건에 맞지 않는다.
+**방식(2026-12-28 사용자 결정): 안드로이드 앱의 심사용 이메일 로그인 화면으로 로그인한다.** 로그인 화면의 로고를 길게 누르면 열린다(`app/(auth)/email-login.tsx`). 가입 기능은 없다.
 
-2026-12-26 조사 결과:
-- Google 공식 안내는 구글 로그인 앱도 계정 정보를 모두 내고, 2단계 인증을 건너뛸 수 있는 재사용 가능한 정보를 내라고 한다. 심사자가 자기 계정으로 로그인한다는 안내는 없다 ([요구사항](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en))
-- 아이디·비밀번호를 비우고 "아무 구글 계정으로 로그인하세요"라고 적어 문제없었다는 개발자 글이 하나 있다. 글쓴이도 Google의 약속은 아니라고 밝혔다 ([글](https://dev.to/jay_webb/play-console-sign-in-details-what-to-write-when-your-app-only-uses-google-sign-in-2mae))
+안내문만 내는 방식은 접었다. Play Console 양식에 "검토자는 계정을 만들거나 기존 계정을 사용할 수 없다"고 적혀 있고, 모든 기능에 접근할 수 있는 로그인 정보를 제공한다는 확인란이 필수다.
+심사 전용 구글 계정도 쓰지 않는다. 2단계 인증을 끌 수 없어 실패했다.
 
-**결정(2026-12-26, 사용자): 안내문만 내는 방식으로 먼저 시도한다.** 비공개 테스트에 올릴 때 확인하고, 거절되면 안드로이드에 심사용 이메일 로그인을 추가한다.
+**계정 만들기(사용자가 직접):** Supabase 운영 프로젝트의 Authentication > Users > Add user에서 이메일과 비밀번호를 넣고 Auto Confirm User를 켠다. 비밀번호는 저장소에 적지 않는다.
+심사자가 회원 탈퇴를 눌러도 30일 안에 다시 로그인하면 복구된다. 30일이 지나 지워지면 다시 만든다.
 
 Play Console의 로그인 정보 입력값:
 
 | 칸 | 값 |
 |---|---|
 | 앱의 일부가 제한되나요? | 예 |
-| 이름 | `Google Sign-In` |
-| 사용자 이름, 비밀번호 | 비움. 비워서 저장되지 않으면 다시 정한다 |
+| 이름 | `Reviewer account` |
+| 사용자 이름, 비밀번호 | 위에서 만든 계정(사용자가 직접 입력) |
 | 기타 정보 | 아래 영어 안내문 |
+| 전체 액세스 확인란 | 체크 |
 
 ```
-No account from us is needed. Google Sign-In is the only sign-in method, and any Google account works, including the one on your test device.
+Use the email and password above. Do not use the Google button.
 
-1. Tap "Google로 시작하기" (Continue with Google) and choose an account.
-2. If asked, enter any nickname and tap "시작하기" (Start).
-3. Tap the + tab, enter an amount, category and title, then tap "저장하기" (Save).
+1. On the first screen, press and hold the app logo for 1 second. The email login screen opens.
+2. Enter the email and password, then tap "로그인" (Log in).
+3. If asked, enter any nickname and tap "시작하기" (Start).
+4. Tap the + tab, enter an amount, category and title, then tap "저장하기" (Save).
 
 Delete account: 더보기 (More) > 프로필 설정 (Profile) > 회원 탈퇴 (Delete account).
-No bank connection or payments.
+No payments or bank connection.
 ```
 
 ## 7. 처리방침 수정본

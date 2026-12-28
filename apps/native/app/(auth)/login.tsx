@@ -20,6 +20,12 @@ import { useHideSplashOnMount } from '@/hooks/useHideSplashOnMount';
 
 const { height } = Dimensions.get('window');
 
+// Google Play 심사자는 구글 로그인을 쓸 수 없어 이메일 로그인 화면이 따로 필요하다.
+const openReviewerLogin =
+  Platform.OS === 'android'
+    ? () => router.push('/(auth)/email-login')
+    : undefined;
+
 export default function LoginScreen() {
   const { signInWithOAuth, user, needsProfile, loading } = useAuth();
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(
@@ -68,13 +74,18 @@ export default function LoginScreen() {
       >
         <View style={styles.content}>
           <View style={styles.headerSection}>
-            <View style={styles.logoContainer}>
+            <Pressable
+              style={styles.logoContainer}
+              onLongPress={openReviewerLogin}
+              accessible={false}
+              focusable={false}
+            >
               <Image
                 source={require('../../assets/images/icon.png')}
                 style={styles.logo}
                 resizeMode="contain"
               />
-            </View>
+            </Pressable>
             <Text style={styles.greeting}>부기</Text>
             <Text style={styles.subtitle}>함께 만드는 우리의 가계부</Text>
           </View>
