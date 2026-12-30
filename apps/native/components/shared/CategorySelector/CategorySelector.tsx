@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
+import {
+  Keyboard,
+  TouchableOpacity,
+  Text,
+  View,
+  StyleSheet,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CategoryBottomSheet } from './CategoryBottomSheet';
 import { Colors } from '@/constants/Colors';
@@ -38,6 +44,7 @@ export function CategorySelector({
   const [bottomSheetVisible, setBottomSheetVisible] = useState(false);
 
   const handleOpenBottomSheet = () => {
+    Keyboard.dismiss();
     setBottomSheetVisible(true);
   };
 

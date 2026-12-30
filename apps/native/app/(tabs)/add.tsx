@@ -132,6 +132,7 @@ export default function AddTransactionScreen() {
 
   // 날짜 선택 핸들러
   const showDatePicker = () => {
+    Keyboard.dismiss();
     setDatePickerVisibility(true);
   };
 
@@ -178,7 +179,19 @@ export default function AddTransactionScreen() {
     });
   }, [categories]);
 
+  const openPaidBySheet = () => {
+    Keyboard.dismiss();
+    setPaidBySheetVisible(true);
+  };
+
+  const openPaymentMethodSheet = () => {
+    Keyboard.dismiss();
+    setPaymentMethodSheetVisible(true);
+  };
+
   const handleSave = async () => {
+    Keyboard.dismiss();
+
     // 유효성 검사
     if (!currentLedger) {
       Alert.alert('알림', '가계부를 선택해주세요.');
@@ -247,6 +260,7 @@ export default function AddTransactionScreen() {
         <ScrollView
           style={styles.content}
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
           {/* 헤더 */}
           <View style={styles.header}>
@@ -369,7 +383,7 @@ export default function AddTransactionScreen() {
                   styles.paidByInput,
                   { backgroundColor: colors.backgroundSecondary },
                 ]}
-                onPress={() => setPaidBySheetVisible(true)}
+                onPress={openPaidBySheet}
                 activeOpacity={0.7}
               >
                 <Ionicons
@@ -417,7 +431,7 @@ export default function AddTransactionScreen() {
                   styles.paidByInput,
                   { backgroundColor: colors.backgroundSecondary },
                 ]}
-                onPress={() => setPaymentMethodSheetVisible(true)}
+                onPress={openPaymentMethodSheet}
                 activeOpacity={0.7}
               >
                 <Ionicons

@@ -1,83 +1,41 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { TextInput, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { AmountDisplay } from './AmountDisplay';
+import { Typography } from './Typography';
 
 interface AmountInputProps {
   value: number;
   onChange: (value: number) => void;
   type?: 'income' | 'expense' | 'neutral';
   maxValue?: number;
-  minValue?: number;
   style?: ViewStyle;
   onSubmitEditing?: () => void;
 }
+
+const formatWithComma = (amount: number): string =>
+  amount === 0 ? '' : amount.toLocaleString('ko-KR');
+
+const parseNumber = (text: string): number =>
+  parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
 export function AmountInput({
   value,
   onChange,
   type = 'neutral',
   maxValue = 9_999_999_999,
-  minValue = 0,
   style,
   onSubmitEditing,
 }: AmountInputProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
-  const inputRef = useRef<TextInput>(null);
-
   const [isEditing, setIsEditing] = useState(false);
-  const [inputValue, setInputValue] = useState('');
 
-  // 포맷팅 함수
-  const formatWithComma = (num: number): string => {
-    if (num === 0) return '';
-    return num.toLocaleString('ko-KR');
-  };
-
-  // 숫자 추출 함수
-  const parseNumber = (text: string): number => {
-    const numOnly = text.replace(/[^0-9]/g, '');
-    return parseInt(numOnly) || 0;
-  };
-
-  // 편집 시작
-  const handleStartEdit = () => {
-    const formatted = value === 0 ? '' : formatWithComma(value);
-    setInputValue(formatted);
-    setIsEditing(true);
-  };
-
-  // 텍스트 변경
-  const handleTextChange = (text: string) => {
-    const num = parseNumber(text);
-
-    // 최대값 체크
-    if (num > maxValue) {
-      return;
-    }
-
-    // 포맷팅하여 표시
-    const formatted = num === 0 ? '' : formatWithComma(num);
-    setInputValue(formatted);
-  };
-
-  // 편집 완료
-  const handleEndEdit = () => {
-    const num = parseNumber(inputValue);
-
-    // 범위 체크
-    const finalValue = Math.min(Math.max(num, minValue), maxValue);
-    onChange(finalValue);
-
-    setIsEditing(false);
-  };
-
-  // Submit 처리
-  const handleSubmit = () => {
-    handleEndEdit();
-    onSubmitEditing?.();
+  // 입력할 때마다 바로 알린다. 안드로이드는 키보드를 내려도 포커스가 남아 onBlur를 기다리면 금액이 반영되지 않는다
+  const handleChangeText = (text: string) => {
+    const amount = parseNumber(text);
+    if (amount <= maxValue) onChange(amount);
   };
 
   // 색상 결정
@@ -87,6 +45,46 @@ export function AmountInput({
     return colors.text;
   };
 
+  const renderAmount = () => {
+    if (isEditing) {
+      return (
+        <TextInput
+          style={[styles.input, { color: getColor() }]}
+          value={formatWithComma(value)}
+          onChangeText={handleChangeText}
+          onBlur={() => setIsEditing(false)}
+          onSubmitEditing={onSubmitEditing}
+          keyboardType="number-pad"
+          returnKeyType="done"
+          autoFocus
+          // 안드로이드는 빈 칸의 커서를 placeholder 한가운데에 그린다
+          caretHidden={value === 0}
+          placeholder="0"
+          placeholderTextColor={getColor()}
+          maxLength={13}
+        />
+      );
+    }
+
+    if (value === 0) {
+      return (
+        <Typography color="secondary" style={styles.placeholder}>
+          금액 입력
+        </Typography>
+      );
+    }
+
+    return (
+      <AmountDisplay
+        amount={value}
+        type={type}
+        size="xlarge"
+        showSign={false}
+        currency=""
+      />
+    );
+  };
+
   return (
     <Pressable
       style={({ pressed }) => [
@@ -94,33 +92,10 @@ export function AmountInput({
         style,
         !isEditing && pressed && styles.pressed,
       ]}
-      onPress={handleStartEdit}
+      onPress={() => setIsEditing(true)}
       disabled={isEditing}
     >
-      {isEditing ? (
-        <TextInput
-          ref={inputRef}
-          style={[styles.input, { color: getColor() }]}
-          value={inputValue}
-          onChangeText={handleTextChange}
-          onBlur={handleEndEdit}
-          onSubmitEditing={handleSubmit}
-          keyboardType="number-pad"
-          returnKeyType="done"
-          autoFocus
-          placeholder="0"
-          placeholderTextColor={getColor()}
-          maxLength={13}
-        />
-      ) : (
-        <AmountDisplay
-          amount={value}
-          type={type}
-          size="xlarge"
-          showSign={false}
-          currency=""
-        />
-      )}
+      {renderAmount()}
     </Pressable>
   );
 }
@@ -140,5 +115,13 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
     textAlign: 'center',
     minWidth: 200,
+    // 안드로이드 기본 안쪽 여백 때문에 누를 때 아래 항목이 밀리지 않게 한다
+    paddingVertical: 0,
+  },
+  placeholder: {
+    fontSize: 36,
+    lineHeight: 48,
+    fontWeight: '700',
+    letterSpacing: -1,
   },
 });
